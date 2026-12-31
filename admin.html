@@ -7,89 +7,100 @@
 <meta name="theme-color" content="#090909">
 <title>DZ OTAKU — Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#090909;--surface:#111;--surface2:#171717;--border:#292929;--white:#fff;--muted:#858585}
+:root{
+ --bg:#090909;
+ --surface:#111;
+ --surface2:#191510;
+ --border:#39301d;
+ --gold:#d6aa48;
+ --gold2:#f3d58a;
+ --red:#d71920;
+ --white:#fff;
+ --muted:#999;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:#fff;font-family:Inter,Arial,sans-serif;min-height:100vh;font-size:14px}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;background:#0d0d0d;border-right:1px solid var(--border);padding:27px 17px;display:flex;flex-direction:column;z-index:20;transition:.25s}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;background:#0d0c0a;border-right:1px solid var(--border);padding:27px 17px;display:flex;flex-direction:column;z-index:20;transition:.25s}
 .brand{display:flex;align-items:center;gap:11px;padding:0 9px 36px}
-.brand-mark{width:37px;height:37px;background:#fff;color:#000;display:grid;place-items:center;border-radius:9px;font-size:15px;font-weight:950;letter-spacing:-1px}
+.brand-mark{width:37px;height:37px;background:linear-gradient(135deg,var(--gold2),#9c6a19);color:#090909;display:grid;place-items:center;border-radius:9px;font-size:15px;font-weight:950}
 .brand-name{font-size:18px;font-weight:900;letter-spacing:-.7px}
-.brand-name span{color:#777}
-.nav-label{color:#666;font-size:10px;font-weight:700;letter-spacing:1.6px;padding:0 11px 12px}
+.brand-name span{color:var(--gold)}
+.nav-label{color:#806a3c;font-size:10px;font-weight:700;letter-spacing:1.6px;padding:0 11px 12px}
 .nav{display:flex;flex-direction:column;gap:5px}
-.nav button{display:flex;align-items:center;gap:12px;border:1px solid transparent;background:transparent;color:#999;text-align:left;padding:12px;border-radius:8px;font-size:13px;transition:.2s}
-.nav button:hover,.nav button.active{background:#202020;color:#fff;border-color:#303030}
-.nav-icon{width:19px;text-align:center;font-size:16px;color:#aaa}
+.nav button{display:flex;align-items:center;gap:12px;border:1px solid transparent;background:transparent;color:#aaa;text-align:left;padding:12px;border-radius:8px;font-size:13px;transition:.2s}
+.nav button:hover,.nav button.active{background:#211b10;color:var(--gold2);border-color:#59431e}
+.nav-icon{width:19px;text-align:center;font-size:16px;color:var(--gold)}
 .side-bottom{margin-top:auto;border-top:1px solid var(--border);padding:18px 9px 0;color:#777;font-size:11px;line-height:1.8}
-.side-bottom strong{color:#ccc}
+.side-bottom strong{color:var(--gold)}
 .main{margin-left:250px;width:calc(100% - 250px);max-width:1700px;padding:29px 35px 50px}
 .header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-bottom:25px;border-bottom:1px solid var(--border);margin-bottom:27px}
 .header h1{font-size:24px;letter-spacing:-.7px}
 .header p{color:var(--muted);font-size:12px;margin-top:7px}
 .header-right{display:flex;align-items:center;gap:12px}
-.admin-profile{display:flex;align-items:center;gap:10px;padding:7px 11px;background:#141414;border:1px solid var(--border);border-radius:9px}
-.avatar{width:31px;height:31px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:900}
+.admin-profile{display:flex;align-items:center;gap:10px;padding:7px 11px;background:#14120e;border:1px solid var(--border);border-radius:9px}
+.avatar{width:31px;height:31px;border-radius:50%;background:var(--gold);color:#000;display:grid;place-items:center;font-weight:900}
 .admin-profile strong{font-size:11px}
 .admin-profile small{display:block;color:#777;font-size:10px;margin-top:3px}
 .menu-btn{display:none;background:#181818;color:white;border:1px solid var(--border);padding:9px 12px;border-radius:8px}
 .page{display:none}
 .page.active{display:block}
-.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:700;color:#777;margin-bottom:9px}
+.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:700;color:var(--gold);margin-bottom:9px}
 .heading-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .heading-row h2{font-size:17px;letter-spacing:-.3px}
 .heading-row p{font-size:12px;color:var(--muted);margin-top:5px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:30px}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:19px}
 .stat-top{display:flex;align-items:center;justify-content:space-between}
-.stat-label{font-size:11px;color:#999}
-.stat-icon{width:31px;height:31px;border:1px solid #303030;border-radius:8px;display:grid;place-items:center;color:#ddd}
+.stat-label{font-size:11px;color:#aaa}
+.stat-icon{width:31px;height:31px;border:1px solid #59431e;border-radius:8px;display:grid;place-items:center;color:var(--gold)}
 .stat strong{display:block;font-size:28px;margin-top:17px;letter-spacing:-1px}
 .stat small{display:block;color:#777;font-size:10px;margin-top:6px}
 .grid-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:29px}
 .action-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:19px;color:white;text-align:left;transition:.2s}
-.action-card:hover{background:#191919;border-color:#555}
-.action-symbol{width:39px;height:39px;display:grid;place-items:center;border:1px solid #333;border-radius:9px;font-size:17px;margin-bottom:19px}
+.action-card:hover{background:#1c1810;border-color:var(--gold)}
+.action-symbol{width:39px;height:39px;display:grid;place-items:center;border:1px solid #59431e;border-radius:9px;font-size:17px;margin-bottom:19px;color:var(--gold)}
 .action-card strong{font-size:13px;display:block}
 .action-card p{font-size:11px;color:#888;line-height:1.6;margin-top:7px}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:21px;margin-bottom:18px}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
 .field{display:flex;flex-direction:column;gap:8px;min-width:0}
 .field.full{grid-column:1/-1}
-.field label{font-size:11px;font-weight:700;color:#ccc}
-.field input,.field textarea,.field select,.search{width:100%;background:#0b0b0b;color:white;border:1px solid #303030;border-radius:7px;padding:12px 13px;outline:none;font-size:12px}
-.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:#888}
+.field label{font-size:11px;font-weight:700;color:#ddd}
+.field input,.field textarea,.field select,.search{width:100%;background:#0b0b0b;color:white;border:1px solid #403722;border-radius:7px;padding:12px 13px;outline:none;font-size:12px}
+.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:var(--gold)}
 .field textarea{resize:vertical;min-height:115px;line-height:1.6}
 .field input[type=file]{padding:9px}
 .field input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
 .field select option{background:#111}
-.hint{color:#707070;font-size:10px;line-height:1.6}
-.preview-image{display:none;width:110px;height:150px;object-fit:cover;border-radius:7px;background:#222;border:1px solid #333}
+.hint{color:#888;font-size:10px;line-height:1.6}
+.preview-image{display:none;width:110px;height:150px;object-fit:cover;border-radius:7px;background:#222;border:1px solid var(--border)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
-.btn{padding:11px 16px;border-radius:7px;border:1px solid #333;font-weight:700;font-size:11px;transition:.2s}
-.btn-primary{background:#fff;color:#080808;border-color:#fff}
-.btn-primary:hover{background:#d8d8d8}
-.btn-secondary{background:#1b1b1b;color:#ddd}
-.btn-secondary:hover{background:#292929}
-.btn-danger{background:#171717;color:#aaa}
-.btn-danger:hover{background:#303030;color:#fff}
+.btn{padding:11px 16px;border-radius:7px;border:1px solid #49391c;font-weight:700;font-size:11px;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#100d07;border-color:var(--gold)}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-secondary{background:#1b1812;color:#e5d2a4}
+.btn-secondary:hover{background:#302516}
+.btn-danger{background:#261010;color:#ff9999;border-color:#612020}
+.btn-danger:hover{background:#421515;color:#fff}
 .btn-small{padding:8px 10px;font-size:10px}
 .list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
 .search{max-width:290px}
 .anime-list{display:flex;flex-direction:column;gap:9px}
-.anime-row{display:flex;align-items:center;gap:14px;padding:12px;background:#151515;border:1px solid #252525;border-radius:9px}
+.anime-row{display:flex;align-items:center;gap:14px;padding:12px;background:#15130f;border:1px solid #302719;border-radius:9px}
 .anime-row>img{width:49px;height:66px;object-fit:cover;background:#292929;border-radius:5px}
 .anime-info{flex:1;min-width:0}
 .anime-info strong{font-size:12px;display:block;margin-bottom:5px}
 .anime-info small{color:#888;font-size:10px}
-.tag{display:inline-block;background:#252525;color:#aaa;padding:4px 7px;font-size:9px;border-radius:4px;margin:5px 4px 0 0}
+.tag{display:inline-block;background:#2a2113;color:var(--gold2);padding:4px 7px;font-size:9px;border-radius:4px;margin:5px 4px 0 0}
 .row-actions{display:flex;gap:5px;flex-wrap:wrap}
-.empty{padding:35px 15px;text-align:center;border:1px dashed #333;border-radius:9px;color:#777;font-size:12px}
+.empty{padding:35px 15px;text-align:center;border:1px dashed #49391c;border-radius:9px;color:#777;font-size:12px}
 .empty strong{display:block;color:#ddd;margin-bottom:7px}
-.separator{height:1px;background:#292929;margin:25px 0}
-.episode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #292929;background:#151515;border-radius:8px;margin-bottom:8px}
+.separator{height:1px;background:#302719;margin:25px 0}
+.episode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #302719;background:#15130f;border-radius:8px;margin-bottom:8px}
 .episode-row strong{font-size:11px}
 .episode-row small{display:block;color:#888;font-size:10px;margin-top:5px}
 .preview-card{display:flex;gap:20px;align-items:flex-start}
@@ -97,20 +108,22 @@ button{cursor:pointer}
 .preview-details{flex:1}
 .preview-details h2{font-size:21px;margin:4px 0 12px}
 .preview-details p{font-size:12px;line-height:1.7;color:#aaa;margin:13px 0}
-.toast{position:fixed;bottom:20px;right:20px;z-index:100;background:#f5f5f5;color:#111;padding:13px 17px;border-radius:8px;font-size:12px;font-weight:700;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;max-width:90%}
+.toast{position:fixed;bottom:20px;right:20px;z-index:100;background:var(--gold2);color:#111;padding:13px 17px;border-radius:8px;font-size:12px;font-weight:700;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;max-width:90%}
 .toast.show{opacity:1;transform:translateY(0)}
 .backdrop{display:none;position:fixed;inset:0;background:#000a;z-index:15}
 .backdrop.show{display:block}
-.login-screen{position:fixed;inset:0;background:#090909;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-box{width:100%;max-width:390px;background:#111;border:1px solid #292929;border-radius:13px;padding:28px}
+.login-screen{position:fixed;inset:0;background:radial-gradient(ellipse at top,#21170b 0%,#090909 55%);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:410px;background:#11100d;border:1px solid #57421e;border-radius:15px;padding:29px;box-shadow:0 15px 65px #0009}
 .login-logo{display:flex;align-items:center;gap:11px;margin-bottom:27px}
 .login-box h1{font-size:22px;margin-bottom:8px}
-.login-box p{font-size:12px;color:#888;line-height:1.6;margin-bottom:22px}
+.login-box p{font-size:12px;color:#aaa;line-height:1.6;margin-bottom:22px}
 .login-box .field{margin-bottom:15px}
-.login-box .btn{width:100%;margin-top:8px;padding:13px}
-.login-error{color:#ff8888;font-size:11px;line-height:1.6;margin-top:13px;display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#241313;border:1px solid #542626;border-radius:7px;padding:12px}
-.checkline{display:flex;align-items:center;gap:9px;background:#0b0b0b;border:1px solid #303030;border-radius:7px;padding:12px}
-.checkline input{width:16px;height:16px;accent-color:white}
+.login-box .btn{width:100%;margin-top:8px;padding:14px}
+.login-error{color:#ffaaaa;font-size:11px;line-height:1.65;margin-top:13px;display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#281313;border:1px solid #713030;border-radius:7px;padding:13px}
+.login-error strong{color:#ffdf9a}
+.login-status{font-size:11px;color:var(--gold2);margin-top:12px;min-height:16px}
+.checkline{display:flex;align-items:center;gap:9px;background:#0b0b0b;border:1px solid #403722;border-radius:7px;padding:12px}
+.checkline input{width:16px;height:16px;accent-color:var(--gold)}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid-actions{grid-template-columns:1fr}}
 @media(max-width:700px){
 .sidebar{transform:translateX(-100%)}
@@ -132,18 +145,29 @@ button{cursor:pointer}
 @media(max-width:390px){.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.panel{padding:15px}}
 </style>
 </head>
+
 <body>
 
 <div class="login-screen" id="loginScreen">
  <div class="login-box">
-  <div class="login-logo"><div class="brand-mark">DZ</div><div class="brand-name">DZ <span>OTAKU</span></div></div>
+  <div class="login-logo">
+   <div class="brand-mark">DZ</div>
+   <div class="brand-name">DZ <span>OTAKU</span></div>
+  </div>
   <h1>Acesso administrativo</h1>
   <p>Entre com sua conta autorizada para gerenciar o catálogo do DZ OTAKU.</p>
   <form id="loginForm">
-   <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Seu e-mail"></div>
-   <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha"></div>
+   <div class="field">
+    <label for="loginEmail">E-mail</label>
+    <input id="loginEmail" type="email" required autocomplete="username" placeholder="Seu e-mail">
+   </div>
+   <div class="field">
+    <label for="loginPassword">Senha</label>
+    <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha">
+   </div>
    <button class="btn btn-primary" id="loginButton" type="submit">Entrar no painel</button>
-   <div class="login-error" id="loginError"></div>
+   <div class="login-status" id="loginStatus"></div>
+   <div class="login-error" id="loginError" role="alert"></div>
   </form>
  </div>
 </div>
@@ -158,7 +182,7 @@ button{cursor:pointer}
   <button data-page="episodios"><span class="nav-icon">▷</span> Episódios</button>
   <button data-page="biblioteca"><span class="nav-icon">▥</span> Biblioteca</button>
  </nav>
- <div class="side-bottom"><strong>DZ OTAKU ADMIN</strong><br>Sistema de gerenciamento<br>Versão 3.3 · Supabase</div>
+ <div class="side-bottom"><strong>DZ OTAKU ADMIN</strong><br>Sistema de gerenciamento<br>Versão 4.0 · Supabase</div>
 </aside>
 <div class="backdrop" id="backdrop"></div>
 
@@ -267,17 +291,25 @@ button{cursor:pointer}
  <div class="panel"><h2 style="font-size:16px;margin-bottom:20px">Pré-visualização</h2><div id="previewContent"></div></div>
 </section>
 </main>
+
 <div class="toast" id="toast"></div>
 
 <script>
 /* CONFIGURAÇÃO DO SUPABASE */
 const SUPABASE_URL="https://vnxyjmbgixpmlysmudmg.supabase.co";
-const SUPABASE_KEY="sb_publishable_Y6yJJMJOTALXwqcnuK3wgg_giBWl-If";
+const SUPABASE_KEY="sb_publishable_Y6jJJMJOTALXwqcnuK3wgg_giBWl-If";
+const EXPECTED_ADMIN_EMAIL="oreidasostras2026@gmail.com";
+const EXPECTED_ADMIN_ID="479e0dc6-bf60-4633-a4c1-1c11111287d3";
 
 const $=id=>document.getElementById(id);
 
+let database={animes:[],seasons:[],episodes:[]};
+let currentUser=null;
+let authCheckInProgress=false;
+let diagnosticStep="";
+
 if(!window.supabase){
- $("loginError").textContent="A biblioteca do Supabase não carregou. Verifique sua internet e recarregue a página.";
+ $("loginError").textContent="ERRO DE CONEXÃO: a biblioteca do Supabase não carregou. Verifique sua internet ou o carregamento do CDN e atualize a página.";
  $("loginError").style.display="block";
  throw new Error("Supabase JS não carregou.");
 }
@@ -290,10 +322,6 @@ const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
   storageKey:"dz-otaku-admin-auth"
  }
 });
-
-let database={animes:[],seasons:[],episodes:[]};
-let currentUser=null;
-let authCheckInProgress=false;
 
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -322,31 +350,61 @@ function setBusy(button,busy,label){
 
 function errorMessage(error){
  console.error("DZ OTAKU - erro completo:",error);
- const message=error?.message||error?.error_description||String(error)||"Erro desconhecido.";
- const code=error?.code?"\nCódigo: "+error.code:"";
- const status=error?.status?"\nStatus: "+error.status:"";
- const details=error?.details?"\nDetalhes: "+error.details:"";
- const hint=error?.hint?"\nOrientação: "+error.hint:"";
- return message+code+status+details+hint;
+ return [
+  error?.message||error?.error_description||String(error)||"Erro desconhecido.",
+  error?.code?"Código: "+error.code:"",
+  error?.status?"Status HTTP: "+error.status:"",
+  error?.details?"Detalhes: "+error.details:"",
+  error?.hint?"Orientação: "+error.hint:""
+ ].filter(Boolean).join("\n");
 }
 
 function showLoginError(message){
  $("loginError").textContent=message;
  $("loginError").style.display="block";
+ $("loginStatus").textContent="";
  $("loginScreen").style.display="flex";
+}
+
+function clearLoginError(){
+ $("loginError").textContent="";
+ $("loginError").style.display="none";
+}
+
+function classifyAuthError(error){
+ const msg=String(error?.message||"").toLowerCase();
+ const code=String(error?.code||"").toLowerCase();
+
+ if(msg.includes("invalid login credentials")||code==="invalid_credentials"){
+  return "CREDENCIAIS RECUSADAS\nO Supabase recusou o conjunto de e-mail e senha. A resposta de segurança não permite saber se o e-mail ou a senha está incorreto. Confira os dois na conta do Supabase.";
+ }
+ if(msg.includes("email not confirmed")){
+  return "E-MAIL NÃO CONFIRMADO\nO Supabase informa que o endereço ainda não foi confirmado. Verifique Authentication → Users.";
+ }
+ if(msg.includes("too many requests")||msg.includes("rate limit")){
+  return "LIMITE DE TENTATIVAS\nO Supabase limitou temporariamente as tentativas. Aguarde antes de tentar novamente.";
+ }
+ if(msg.includes("network")||msg.includes("failed to fetch")||msg.includes("fetch")){
+  return "ERRO DE CONEXÃO\nO navegador não conseguiu conversar com o Supabase. Confira a internet, a URL e a chave do projeto.";
+ }
+ if(msg.includes("user is banned")){
+  return "CONTA BLOQUEADA\nO Supabase informa que esta conta está bloqueada.";
+ }
+ return "ERRO DE AUTENTICAÇÃO\n"+errorMessage(error);
 }
 
 function animeById(v){return database.animes.find(a=>a.id===v)}
 function seasonById(v){return database.seasons.find(s=>s.id===v)}
 function episodeById(v){return database.episodes.find(e=>e.id===v)}
 
-/* AUTENTICAÇÃO REVISADA */
+/* AUTENTICAÇÃO E DIAGNÓSTICO */
 
 async function verifyAdmin(user){
+ diagnosticStep="Verificando autorização de administrador";
+
  if(!user?.id)throw new Error("O Supabase não retornou o ID do usuário autenticado.");
 
- console.log("DZ OTAKU - ID autenticado:",user.id);
- console.log("DZ OTAKU - e-mail autenticado:",user.email);
+ $("loginStatus").textContent="Login aceito. Conferindo autorização...";
 
  const result=await supabase
   .from("dz_admins")
@@ -356,7 +414,7 @@ async function verifyAdmin(user){
 
  if(result.error){
   throw new Error(
-   "A conta foi autenticada, mas o Supabase não permitiu verificar a autorização.\n"+
+   "LOGIN ACEITO, MAS FALHOU A CONSULTA DE ADMINISTRADORES.\n"+
    "Mensagem: "+result.error.message+
    "\nCódigo: "+(result.error.code||"não informado")+
    "\nUUID autenticado: "+user.id+
@@ -366,15 +424,15 @@ async function verifyAdmin(user){
 
  if(!result.data){
   throw new Error(
-   "LOGIN REALIZADO, MAS SEM AUTORIZAÇÃO ADMINISTRATIVA.\n"+
-   "E-mail: "+(user.email||"não informado")+
-   "\nUUID que entrou: "+user.id+
-   "\n\nEsse UUID precisa existir na coluna user_id da tabela public.dz_admins."
+   "LOGIN ACEITO, MAS ESTA CONTA NÃO TEM AUTORIZAÇÃO ADMIN.\n"+
+   "E-mail autenticado: "+(user.email||"não informado")+
+   "\nUUID autenticado: "+user.id+
+   "\n\nEsse UUID não foi encontrado em public.dz_admins."
   );
  }
 
  if(result.data.user_id!==user.id){
-  throw new Error("O UUID cadastrado não corresponde ao usuário autenticado.");
+  throw new Error("A autorização retornou um UUID diferente do usuário autenticado.");
  }
 
  return true;
@@ -386,18 +444,21 @@ async function authorizeUser(user){
  currentUser=user;
  $("adminEmail").textContent=user.email||"Administrador";
  $("loginScreen").style.display="none";
- $("loginError").style.display="none";
+ clearLoginError();
  $("loginPassword").value="";
+ $("loginStatus").textContent="";
 
  await loadDatabase();
 }
 
 async function login(email,password){
+ diagnosticStep="Validando e-mail e senha";
+
  const cleanEmail=email.trim().toLowerCase();
 
  if(!cleanEmail||!password)throw new Error("Preencha o e-mail e a senha.");
 
- console.log("DZ OTAKU - tentando autenticar:",cleanEmail);
+ $("loginStatus").textContent="1/3 — Verificando as credenciais...";
 
  const {data,error}=await supabase.auth.signInWithPassword({
   email:cleanEmail,
@@ -405,39 +466,57 @@ async function login(email,password){
  });
 
  if(error){
+  throw new Error(classifyAuthError(error));
+ }
+
+ if(!data?.user){
+  throw new Error("O Supabase não retornou os dados do usuário após o login.");
+ }
+
+ if(!data?.session){
+  throw new Error("O Supabase reconheceu a conta, mas não criou uma sessão.");
+ }
+
+ $("loginStatus").textContent="2/3 — Login aceito. Verificando a sessão...";
+
+ const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+
+ if(sessionError){
   throw new Error(
-   "FALHA NA AUTENTICAÇÃO DO SUPABASE.\n"+
-   "Mensagem: "+error.message+
-   "\nCódigo: "+(error.code||"não informado")+
-   "\n\nConfira o e-mail, a senha e se a conta está confirmada no Supabase."
+   "O LOGIN FOI ACEITO, MAS NÃO FOI POSSÍVEL RECUPERAR A SESSÃO.\n"+
+   errorMessage(sessionError)
   );
  }
 
- if(!data?.user)throw new Error("O Supabase não retornou os dados do usuário.");
- if(!data?.session)throw new Error("O Supabase não criou uma sessão para essa conta.");
+ const authenticatedUser=sessionData.session?.user;
+
+ if(!authenticatedUser){
+  throw new Error("O login foi aceito, mas a sessão não foi encontrada no navegador.");
+ }
+
+ if(authenticatedUser.id!==data.user.id){
+  throw new Error(
+   "A sessão pertence a outro usuário.\n"+
+   "ID do login: "+data.user.id+
+   "\nID da sessão: "+authenticatedUser.id
+  );
+ }
+
+ if(cleanEmail===EXPECTED_ADMIN_EMAIL && authenticatedUser.id!==EXPECTED_ADMIN_ID){
+  throw new Error(
+   "ATENÇÃO: O e-mail entrou, mas o UUID autenticado é diferente do UUID que estamos esperando.\n"+
+   "UUID esperado: "+EXPECTED_ADMIN_ID+
+   "\nUUID recebido: "+authenticatedUser.id+
+   "\n\nConfira se você está usando a conta correta."
+  );
+ }
+
+ $("loginStatus").textContent="3/3 — Verificando autorização de administrador...";
 
  try{
-  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-
-  if(sessionError)throw sessionError;
-
-  const authenticatedUser=sessionData.session?.user;
-
-  if(!authenticatedUser)throw new Error("A sessão não foi encontrada após o login.");
-
-  if(authenticatedUser.id!==data.user.id){
-   throw new Error(
-    "A sessão pertence a outro usuário.\n"+
-    "ID do login: "+data.user.id+
-    "\nID da sessão: "+authenticatedUser.id
-   );
-  }
-
   await authorizeUser(authenticatedUser);
-
  }catch(error){
-  console.error("DZ OTAKU - erro na autorização:",error);
-  await supabase.auth.signOut();
+  try{await supabase.auth.signOut()}catch(signOutError){console.error(signOutError)}
   currentUser=null;
   throw error;
  }
@@ -447,14 +526,28 @@ $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
  const button=$("loginButton");
- $("loginError").style.display="none";
+ const email=$("loginEmail").value;
+ const password=$("loginPassword").value;
+
+ clearLoginError();
  setBusy(button,true,"Verificando acesso...");
+ $("loginStatus").textContent="Conectando ao Supabase...";
 
  try{
-  await login($("loginEmail").value,$("loginPassword").value);
+  await login(email,password);
+  $("loginPassword").value="";
   notify("Acesso autorizado. Bem-vindo ao painel!");
  }catch(error){
-  showLoginError(errorMessage(error));
+  console.error("DZ OTAKU — diagnóstico do login:",{
+   etapa:diagnosticStep,
+   erro:error
+  });
+  showLoginError(
+   "RESULTADO DO DIAGNÓSTICO\n"+
+   "Etapa: "+(diagnosticStep||"não identificada")+
+   "\n\n"+errorMessage(error)+
+   "\n\nConfira o e-mail e a senha e, se o erro continuar, envie esta mensagem para análise."
+  );
  }finally{
   setBusy(button,false);
  }
@@ -471,7 +564,8 @@ $("logoutButton").addEventListener("click",async()=>{
  database={animes:[],seasons:[],episodes:[]};
  $("loginScreen").style.display="flex";
  $("loginPassword").value="";
- $("loginError").style.display="none";
+ clearLoginError();
+ $("loginStatus").textContent="";
  notify("Sessão encerrada.");
 });
 
@@ -482,16 +576,11 @@ async function checkSession(){
  try{
   const {data,error}=await supabase.auth.getSession();
   if(error)throw error;
-
   if(!data.session?.user)return;
-
   await authorizeUser(data.session.user);
-
  }catch(error){
   console.error("DZ OTAKU - verificação da sessão:",error);
-
   try{await supabase.auth.signOut()}catch(e){console.error(e)}
-
   currentUser=null;
   showLoginError(
    "NÃO FOI POSSÍVEL VALIDAR A SESSÃO ANTERIOR.\n"+
@@ -533,15 +622,11 @@ async function loadDatabase(){
 
 async function uploadImage(file,folder){
  if(!file)return "";
-
  if(!file.type.startsWith("image/"))throw new Error("Selecione uma imagem válida.");
-
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+safeName;
-
  const {error}=await supabase.storage.from("dzotaku-images").upload(path,file,{upsert:true});
  if(error)throw error;
-
  return supabase.storage.from("dzotaku-images").getPublicUrl(path).data.publicUrl;
 }
 
@@ -556,10 +641,8 @@ async function getImage(fileId,urlId,old,folder){
 function showPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-
  $("page-"+name)?.classList.add("active");
  document.querySelector('[data-page="'+name+'"]')?.classList.add("active");
-
  const titles={dashboard:"Dashboard",animes:"Animes",temporadas:"Temporadas",episodios:"Episódios",biblioteca:"Biblioteca",preview:"Pré-visualização"};
  $("pageTitle").textContent=titles[name]||"DZ OTAKU";
  closeMenu();
@@ -747,7 +830,6 @@ $("seasonForm").addEventListener("submit",async e=>{
 
   if(!animeById(animeId))throw new Error("Selecione um anime.");
   if(!Number.isInteger(n)||n<1)throw new Error("Número de temporada inválido.");
-
   if(database.seasons.some(s=>s.animeId===animeId&&Number(s.number)===n&&s.id!==edit))throw new Error("Essa temporada já está cadastrada.");
 
   const payload={anime_id:animeId,number:n,name:$("seasonName").value.trim(),description:$("seasonDescription").value.trim()};
