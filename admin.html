@@ -21,8 +21,7 @@ button{cursor:pointer}
 .nav-label{color:#666;font-size:10px;font-weight:700;letter-spacing:1.6px;padding:0 11px 12px}
 .nav{display:flex;flex-direction:column;gap:5px}
 .nav button{display:flex;align-items:center;gap:12px;border:1px solid transparent;background:transparent;color:#999;text-align:left;padding:12px;border-radius:8px;font-size:13px;transition:.2s}
-.nav button:hover{background:#1a1a1a;color:#fff}
-.nav button.active{background:#202020;color:#fff;border-color:#303030}
+.nav button:hover,.nav button.active{background:#202020;color:#fff;border-color:#303030}
 .nav-icon{width:19px;text-align:center;font-size:16px;color:#aaa}
 .side-bottom{margin-top:auto;border-top:1px solid var(--border);padding:18px 9px 0;color:#777;font-size:11px;line-height:1.8}
 .side-bottom strong{color:#ccc}
@@ -60,7 +59,7 @@ button{cursor:pointer}
 .field{display:flex;flex-direction:column;gap:8px;min-width:0}
 .field.full{grid-column:1/-1}
 .field label{font-size:11px;font-weight:700;color:#ccc}
-.field input,.field textarea,.field select,.search{width:100%;background:#0b0b0b;color:white;border:1px solid #303030;border-radius:7px;padding:12px 13px;outline:none;font-size:12px;transition:.2s}
+.field input,.field textarea,.field select,.search{width:100%;background:#0b0b0b;color:white;border:1px solid #303030;border-radius:7px;padding:12px 13px;outline:none;font-size:12px}
 .field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:#888}
 .field textarea{resize:vertical;min-height:115px;line-height:1.6}
 .field input[type=file]{padding:9px}
@@ -98,7 +97,7 @@ button{cursor:pointer}
 .preview-details{flex:1}
 .preview-details h2{font-size:21px;margin:4px 0 12px}
 .preview-details p{font-size:12px;line-height:1.7;color:#aaa;margin:13px 0}
-.toast{position:fixed;bottom:20px;right:20px;z-index:100;background:#f5f5f5;color:#111;padding:13px 17px;border-radius:8px;font-size:12px;font-weight:700;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+.toast{position:fixed;bottom:20px;right:20px;z-index:100;background:#f5f5f5;color:#111;padding:13px 17px;border-radius:8px;font-size:12px;font-weight:700;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;max-width:90%}
 .toast.show{opacity:1;transform:translateY(0)}
 .backdrop{display:none;position:fixed;inset:0;background:#000a;z-index:15}
 .backdrop.show{display:block}
@@ -110,7 +109,6 @@ button{cursor:pointer}
 .login-box .field{margin-bottom:15px}
 .login-box .btn{width:100%;margin-top:8px;padding:13px}
 .login-error{color:#ff8888;font-size:11px;line-height:1.6;margin-top:13px;display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#241313;border:1px solid #542626;border-radius:7px;padding:12px}
-.loading{opacity:.55;pointer-events:none}
 .checkline{display:flex;align-items:center;gap:9px;background:#0b0b0b;border:1px solid #303030;border-radius:7px;padding:12px}
 .checkline input{width:16px;height:16px;accent-color:white}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid-actions{grid-template-columns:1fr}}
@@ -142,8 +140,8 @@ button{cursor:pointer}
   <h1>Acesso administrativo</h1>
   <p>Entre com sua conta autorizada para gerenciar o catálogo do DZ OTAKU.</p>
   <form id="loginForm">
-   <div class="field"><label>E-mail</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Seu e-mail"></div>
-   <div class="field"><label>Senha</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha"></div>
+   <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Seu e-mail"></div>
+   <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha"></div>
    <button class="btn btn-primary" id="loginButton" type="submit">Entrar no painel</button>
    <div class="login-error" id="loginError"></div>
   </form>
@@ -160,7 +158,7 @@ button{cursor:pointer}
   <button data-page="episodios"><span class="nav-icon">▷</span> Episódios</button>
   <button data-page="biblioteca"><span class="nav-icon">▥</span> Biblioteca</button>
  </nav>
- <div class="side-bottom"><strong>DZ OTAKU ADMIN</strong><br>Sistema de gerenciamento<br>Versão 3.2 · Supabase</div>
+ <div class="side-bottom"><strong>DZ OTAKU ADMIN</strong><br>Sistema de gerenciamento<br>Versão 3.3 · Supabase</div>
 </aside>
 <div class="backdrop" id="backdrop"></div>
 
@@ -272,12 +270,15 @@ button{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
+/* CONFIGURAÇÃO DO SUPABASE */
 const SUPABASE_URL="https://vnxyjmbgixpmlysmudmg.supabase.co";
-const SUPABASE_KEY="sb_publishable_Y6jJJMJOTALXwqcnuK3wgg_giBWl-If";
+const SUPABASE_KEY="sb_publishable_Y6yJJMJOTALXwqcnuK3wgg_giBWl-If";
+
+const $=id=>document.getElementById(id);
 
 if(!window.supabase){
- document.getElementById("loginError").textContent="Não foi possível carregar a biblioteca do Supabase. Verifique sua conexão e recarregue a página.";
- document.getElementById("loginError").style.display="block";
+ $("loginError").textContent="A biblioteca do Supabase não carregou. Verifique sua internet e recarregue a página.";
+ $("loginError").style.display="block";
  throw new Error("Supabase JS não carregou.");
 }
 
@@ -292,7 +293,7 @@ const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
 
 let database={animes:[],seasons:[],episodes:[]};
 let currentUser=null;
-const $=id=>document.getElementById(id);
+let authCheckInProgress=false;
 
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -303,7 +304,7 @@ function notify(message){
  t.textContent=message;
  t.classList.add("show");
  clearTimeout(notify.timer);
- notify.timer=setTimeout(()=>t.classList.remove("show"),4000);
+ notify.timer=setTimeout(()=>t.classList.remove("show"),5000);
 }
 
 function setBusy(button,busy,label){
@@ -321,7 +322,7 @@ function setBusy(button,busy,label){
 
 function errorMessage(error){
  console.error("DZ OTAKU - erro completo:",error);
- const message=error?.message||error?.error_description||"Erro desconhecido.";
+ const message=error?.message||error?.error_description||String(error)||"Erro desconhecido.";
  const code=error?.code?"\nCódigo: "+error.code:"";
  const status=error?.status?"\nStatus: "+error.status:"";
  const details=error?.details?"\nDetalhes: "+error.details:"";
@@ -339,40 +340,41 @@ function animeById(v){return database.animes.find(a=>a.id===v)}
 function seasonById(v){return database.seasons.find(s=>s.id===v)}
 function episodeById(v){return database.episodes.find(e=>e.id===v)}
 
-/* AUTENTICAÇÃO */
+/* AUTENTICAÇÃO REVISADA */
 
 async function verifyAdmin(user){
- if(!user?.id){
-  throw new Error("O Supabase não retornou o ID da conta autenticada.");
- }
+ if(!user?.id)throw new Error("O Supabase não retornou o ID do usuário autenticado.");
 
- console.log("DZ OTAKU - usuário autenticado:",user.id,user.email);
+ console.log("DZ OTAKU - ID autenticado:",user.id);
+ console.log("DZ OTAKU - e-mail autenticado:",user.email);
 
- const {data,error}=await supabase
+ const result=await supabase
   .from("dz_admins")
   .select("user_id")
   .eq("user_id",user.id)
   .maybeSingle();
 
- if(error){
+ if(result.error){
   throw new Error(
-   "O login foi realizado, mas a consulta de autorização falhou.\n"+
-   "Erro: "+error.message+
-   "\nCódigo: "+(error.code||"não informado")+
-   "\nVerifique a política SELECT da tabela public.dz_admins."
+   "A conta foi autenticada, mas o Supabase não permitiu verificar a autorização.\n"+
+   "Mensagem: "+result.error.message+
+   "\nCódigo: "+(result.error.code||"não informado")+
+   "\nUUID autenticado: "+user.id+
+   "\n\nVerifique a política SELECT da tabela public.dz_admins."
   );
  }
 
- if(!data){
+ if(!result.data){
   throw new Error(
-   "A conta entrou no Supabase, mas não foi localizada na tabela dz_admins.\n"+
+   "LOGIN REALIZADO, MAS SEM AUTORIZAÇÃO ADMINISTRATIVA.\n"+
    "E-mail: "+(user.email||"não informado")+
-   "\nUUID autenticado: "+user.id
+   "\nUUID que entrou: "+user.id+
+   "\n\nEsse UUID precisa existir na coluna user_id da tabela public.dz_admins."
   );
  }
 
- if(data.user_id!==user.id){
-  throw new Error("O UUID retornado pela tabela dz_admins não corresponde à conta autenticada.");
+ if(result.data.user_id!==user.id){
+  throw new Error("O UUID cadastrado não corresponde ao usuário autenticado.");
  }
 
  return true;
@@ -385,6 +387,7 @@ async function authorizeUser(user){
  $("adminEmail").textContent=user.email||"Administrador";
  $("loginScreen").style.display="none";
  $("loginError").style.display="none";
+ $("loginPassword").value="";
 
  await loadDatabase();
 }
@@ -392,11 +395,9 @@ async function authorizeUser(user){
 async function login(email,password){
  const cleanEmail=email.trim().toLowerCase();
 
- if(!cleanEmail||!password){
-  throw new Error("Preencha o e-mail e a senha.");
- }
+ if(!cleanEmail||!password)throw new Error("Preencha o e-mail e a senha.");
 
- console.log("DZ OTAKU - iniciando login para:",cleanEmail);
+ console.log("DZ OTAKU - tentando autenticar:",cleanEmail);
 
  const {data,error}=await supabase.auth.signInWithPassword({
   email:cleanEmail,
@@ -405,20 +406,15 @@ async function login(email,password){
 
  if(error){
   throw new Error(
-   "O Supabase recusou o login.\n"+
+   "FALHA NA AUTENTICAÇÃO DO SUPABASE.\n"+
    "Mensagem: "+error.message+
    "\nCódigo: "+(error.code||"não informado")+
-   "\nVerifique o e-mail, a senha e a confirmação do cadastro."
+   "\n\nConfira o e-mail, a senha e se a conta está confirmada no Supabase."
   );
  }
 
- if(!data?.user){
-  throw new Error("O Supabase não retornou os dados da conta após o login.");
- }
-
- if(!data.session){
-  throw new Error("A conta foi localizada, mas nenhuma sessão foi criada. Verifique a autenticação no Supabase.");
- }
+ if(!data?.user)throw new Error("O Supabase não retornou os dados do usuário.");
+ if(!data?.session)throw new Error("O Supabase não criou uma sessão para essa conta.");
 
  try{
   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
@@ -427,18 +423,20 @@ async function login(email,password){
 
   const authenticatedUser=sessionData.session?.user;
 
-  if(!authenticatedUser){
-   throw new Error("Não foi possível recuperar a sessão criada pelo login.");
-  }
+  if(!authenticatedUser)throw new Error("A sessão não foi encontrada após o login.");
 
   if(authenticatedUser.id!==data.user.id){
-   throw new Error("O usuário da sessão não corresponde ao usuário retornado pelo login.");
+   throw new Error(
+    "A sessão pertence a outro usuário.\n"+
+    "ID do login: "+data.user.id+
+    "\nID da sessão: "+authenticatedUser.id
+   );
   }
 
   await authorizeUser(authenticatedUser);
 
  }catch(error){
-  console.error("DZ OTAKU - falha na autorização:",error);
+  console.error("DZ OTAKU - erro na autorização:",error);
   await supabase.auth.signOut();
   currentUser=null;
   throw error;
@@ -450,13 +448,11 @@ $("loginForm").addEventListener("submit",async e=>{
 
  const button=$("loginButton");
  $("loginError").style.display="none";
-
  setBusy(button,true,"Verificando acesso...");
 
  try{
   await login($("loginEmail").value,$("loginPassword").value);
-  $("loginPassword").value="";
-  notify("Login realizado com sucesso!");
+  notify("Acesso autorizado. Bem-vindo ao painel!");
  }catch(error){
   showLoginError(errorMessage(error));
  }finally{
@@ -473,18 +469,18 @@ $("logoutButton").addEventListener("click",async()=>{
 
  currentUser=null;
  database={animes:[],seasons:[],episodes:[]};
-
  $("loginScreen").style.display="flex";
  $("loginPassword").value="";
  $("loginError").style.display="none";
-
  notify("Sessão encerrada.");
 });
 
 async function checkSession(){
+ if(authCheckInProgress)return;
+ authCheckInProgress=true;
+
  try{
   const {data,error}=await supabase.auth.getSession();
-
   if(error)throw error;
 
   if(!data.session?.user)return;
@@ -494,14 +490,16 @@ async function checkSession(){
  }catch(error){
   console.error("DZ OTAKU - verificação da sessão:",error);
 
-  try{
-   await supabase.auth.signOut();
-  }catch(signOutError){
-   console.error(signOutError);
-  }
+  try{await supabase.auth.signOut()}catch(e){console.error(e)}
 
   currentUser=null;
-  showLoginError("Não foi possível validar sua sessão anterior.\n"+errorMessage(error));
+  showLoginError(
+   "NÃO FOI POSSÍVEL VALIDAR A SESSÃO ANTERIOR.\n"+
+   errorMessage(error)+
+   "\n\nTente entrar novamente com sua conta."
+  );
+ }finally{
+  authCheckInProgress=false;
  }
 }
 
@@ -536,15 +534,12 @@ async function loadDatabase(){
 async function uploadImage(file,folder){
  if(!file)return "";
 
- if(!file.type.startsWith("image/")){
-  throw new Error("Selecione uma imagem válida.");
- }
+ if(!file.type.startsWith("image/"))throw new Error("Selecione uma imagem válida.");
 
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+safeName;
 
  const {error}=await supabase.storage.from("dzotaku-images").upload(path,file,{upsert:true});
-
  if(error)throw error;
 
  return supabase.storage.from("dzotaku-images").getPublicUrl(path).data.publicUrl;
@@ -552,9 +547,7 @@ async function uploadImage(file,folder){
 
 async function getImage(fileId,urlId,old,folder){
  const file=$(fileId).files[0];
-
  if(file)return await uploadImage(file,folder);
-
  return $(urlId).value.trim()||old||"";
 }
 
@@ -567,23 +560,13 @@ function showPage(name){
  $("page-"+name)?.classList.add("active");
  document.querySelector('[data-page="'+name+'"]')?.classList.add("active");
 
- const titles={
-  dashboard:"Dashboard",
-  animes:"Animes",
-  temporadas:"Temporadas",
-  episodios:"Episódios",
-  biblioteca:"Biblioteca",
-  preview:"Pré-visualização"
- };
-
+ const titles={dashboard:"Dashboard",animes:"Animes",temporadas:"Temporadas",episodios:"Episódios",biblioteca:"Biblioteca",preview:"Pré-visualização"};
  $("pageTitle").textContent=titles[name]||"DZ OTAKU";
  closeMenu();
  updateAll();
 }
 
-document.querySelectorAll(".nav button").forEach(b=>{
- b.addEventListener("click",()=>showPage(b.dataset.page));
-});
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
 const sidebar=$("sidebar");
 const backdrop=$("backdrop");
@@ -619,20 +602,13 @@ function updateStats(){
 }
 
 function updateSelects(){
- const a=$("seasonAnime");
- const b=$("episodeAnime");
- const av=a.value;
- const bv=b.value;
-
- const opts='<option value="">Selecione um anime</option>'+
-  database.animes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
-
+ const a=$("seasonAnime"),b=$("episodeAnime");
+ const av=a.value,bv=b.value;
+ const opts='<option value="">Selecione um anime</option>'+database.animes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
  a.innerHTML=opts;
  b.innerHTML=opts;
-
  if(database.animes.some(x=>x.id===av))a.value=av;
  if(database.animes.some(x=>x.id===bv))b.value=bv;
-
  updateEpisodeSeasonOptions();
 }
 
@@ -640,12 +616,8 @@ function updateEpisodeSeasonOptions(){
  const select=$("episodeSeason");
  const animeId=$("episodeAnime").value;
  const old=select.value;
-
  const items=database.seasons.filter(s=>s.animeId===animeId);
-
- select.innerHTML='<option value="">Selecione uma temporada</option>'+
-  items.map(s=>`<option value="${esc(s.id)}">Temporada ${s.number}${s.name?" — "+esc(s.name):""}</option>`).join("");
-
+ select.innerHTML='<option value="">Selecione uma temporada</option>'+items.map(s=>`<option value="${esc(s.id)}">Temporada ${s.number}${s.name?" — "+esc(s.name):""}</option>`).join("");
  if(items.some(s=>s.id===old))select.value=old;
 }
 
@@ -654,21 +626,12 @@ $("episodeAnime").addEventListener("change",updateEpisodeSeasonOptions);
 /* IMAGENS */
 
 function setupImage(fileId,urlId,previewId){
- const file=$(fileId);
- const url=$(urlId);
- const img=$(previewId);
+ const file=$(fileId),url=$(urlId),img=$(previewId);
 
  file.addEventListener("change",()=>{
   if(!file.files[0])return;
-
   const r=new FileReader();
-
-  r.onload=()=>{
-   img.src=r.result;
-   img.style.display="block";
-   url.value="";
-  };
-
+  r.onload=()=>{img.src=r.result;img.style.display="block";url.value="";};
   r.readAsDataURL(file.files[0]);
  });
 
@@ -693,14 +656,12 @@ setupImage("episodeImageFile","episodeImageUrl","episodeImagePreview");
 
 $("animeForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  const button=$("saveAnimeBtn");
  setBusy(button,true,"Salvando...");
 
  try{
   const edit=$("animeEditId").value;
   const old=animeById(edit);
-
   const image=await getImage("animeImageFile","animeImageUrl",old?.image,"animes");
 
   const payload={
@@ -717,10 +678,7 @@ $("animeForm").addEventListener("submit",async e=>{
 
   if(!payload.name)throw new Error("Informe o nome do anime.");
 
-  const result=edit
-   ?await supabase.from("animes").update(payload).eq("id",edit)
-   :await supabase.from("animes").insert(payload);
-
+  const result=edit?await supabase.from("animes").update(payload).eq("id",edit):await supabase.from("animes").insert(payload);
   if(result.error)throw result.error;
 
   await loadDatabase();
@@ -747,9 +705,7 @@ function resetAnimeForm(){
 function editAnime(v){
  const a=animeById(v);
  if(!a)return;
-
  showPage("animes");
-
  $("animeEditId").value=a.id;
  $("animeName").value=a.name||"";
  $("animeGenre").value=a.genre||"";
@@ -761,38 +717,26 @@ function editAnime(v){
  $("animeWeeklyViews").value=a.weekly_views||0;
  $("animeImageUrl").value=a.image||"";
  $("animeImageFile").value="";
-
- if(a.image){
-  $("animeImagePreview").src=a.image;
-  $("animeImagePreview").style.display="block";
- }
-
+ if(a.image){$("animeImagePreview").src=a.image;$("animeImagePreview").style.display="block";}
  $("animeFormTitle").textContent="Editar anime";
  $("saveAnimeBtn").textContent="Atualizar anime";
 }
 
 async function deleteAnime(v){
  const a=animeById(v);
-
  if(!a||!confirm("Excluir "+a.name+" e todos os seus dados?"))return;
-
  try{
   const {error}=await supabase.from("animes").delete().eq("id",v);
   if(error)throw error;
-
   await loadDatabase();
   notify("Anime excluído!");
-
- }catch(error){
-  notify("Erro ao excluir: "+errorMessage(error));
- }
+ }catch(error){notify("Erro ao excluir: "+errorMessage(error));}
 }
 
 /* TEMPORADAS */
 
 $("seasonForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  const button=e.submitter;
  setBusy(button,true,"Salvando...");
 
@@ -804,32 +748,18 @@ $("seasonForm").addEventListener("submit",async e=>{
   if(!animeById(animeId))throw new Error("Selecione um anime.");
   if(!Number.isInteger(n)||n<1)throw new Error("Número de temporada inválido.");
 
-  if(database.seasons.some(s=>s.animeId===animeId&&Number(s.number)===n&&s.id!==edit)){
-   throw new Error("Essa temporada já está cadastrada.");
-  }
+  if(database.seasons.some(s=>s.animeId===animeId&&Number(s.number)===n&&s.id!==edit))throw new Error("Essa temporada já está cadastrada.");
 
-  const payload={
-   anime_id:animeId,
-   number:n,
-   name:$("seasonName").value.trim(),
-   description:$("seasonDescription").value.trim()
-  };
-
-  const result=edit
-   ?await supabase.from("seasons").update(payload).eq("id",edit)
-   :await supabase.from("seasons").insert(payload);
-
+  const payload={anime_id:animeId,number:n,name:$("seasonName").value.trim(),description:$("seasonDescription").value.trim()};
+  const result=edit?await supabase.from("seasons").update(payload).eq("id",edit):await supabase.from("seasons").insert(payload);
   if(result.error)throw result.error;
 
   await loadDatabase();
   notify(edit?"Temporada atualizada!":"Temporada cadastrada!");
   resetSeasonForm();
 
- }catch(error){
-  notify("Erro: "+errorMessage(error));
- }finally{
-  setBusy(button,false);
- }
+ }catch(error){notify("Erro: "+errorMessage(error));}
+ finally{setBusy(button,false);}
 });
 
 function resetSeasonForm(){
@@ -841,9 +771,7 @@ function resetSeasonForm(){
 function editSeason(v){
  const s=seasonById(v);
  if(!s)return;
-
  showPage("temporadas");
-
  $("seasonEditId").value=s.id;
  $("seasonAnime").value=s.animeId;
  $("seasonNumber").value=s.number;
@@ -854,24 +782,18 @@ function editSeason(v){
 
 async function deleteSeason(v){
  if(!confirm("Excluir temporada e seus episódios?"))return;
-
  try{
   const {error}=await supabase.from("seasons").delete().eq("id",v);
   if(error)throw error;
-
   await loadDatabase();
   notify("Temporada excluída!");
-
- }catch(error){
-  notify("Erro ao excluir: "+errorMessage(error));
- }
+ }catch(error){notify("Erro ao excluir: "+errorMessage(error));}
 }
 
 /* EPISÓDIOS */
 
 $("episodeForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  const button=e.submitter;
  setBusy(button,true,"Salvando...");
 
@@ -883,19 +805,11 @@ $("episodeForm").addEventListener("submit",async e=>{
   const n=Number($("episodeNumber").value);
 
   if(!animeById(animeId))throw new Error("Selecione um anime.");
-
-  if(!seasonById(seasonId)||seasonById(seasonId).animeId!==animeId){
-   throw new Error("Selecione uma temporada válida.");
-  }
-
+  if(!seasonById(seasonId)||seasonById(seasonId).animeId!==animeId)throw new Error("Selecione uma temporada válida.");
   if(!Number.isInteger(n)||n<1)throw new Error("Número de episódio inválido.");
-
-  if(database.episodes.some(ep=>ep.seasonId===seasonId&&Number(ep.number)===n&&ep.id!==edit)){
-   throw new Error("Esse episódio já está cadastrado.");
-  }
+  if(database.episodes.some(ep=>ep.seasonId===seasonId&&Number(ep.number)===n&&ep.id!==edit))throw new Error("Esse episódio já está cadastrado.");
 
   const image=await getImage("episodeImageFile","episodeImageUrl",old?.image,"episodios");
-
   const payload={
    anime_id:animeId,
    season_id:seasonId,
@@ -908,21 +822,15 @@ $("episodeForm").addEventListener("submit",async e=>{
 
   if(!payload.video)throw new Error("Informe o link do vídeo.");
 
-  const result=edit
-   ?await supabase.from("episodes").update(payload).eq("id",edit)
-   :await supabase.from("episodes").insert(payload);
-
+  const result=edit?await supabase.from("episodes").update(payload).eq("id",edit):await supabase.from("episodes").insert(payload);
   if(result.error)throw result.error;
 
   await loadDatabase();
   notify(edit?"Episódio atualizado!":"Episódio cadastrado!");
   resetEpisodeForm();
 
- }catch(error){
-  notify("Erro: "+errorMessage(error));
- }finally{
-  setBusy(button,false);
- }
+ }catch(error){notify("Erro: "+errorMessage(error));}
+ finally{setBusy(button,false);}
 });
 
 function resetEpisodeForm(){
@@ -936,14 +844,10 @@ function resetEpisodeForm(){
 function editEpisode(v){
  const ep=episodeById(v);
  if(!ep)return;
-
  showPage("episodios");
-
  $("episodeEditId").value=ep.id;
  $("episodeAnime").value=ep.animeId;
-
  updateEpisodeSeasonOptions();
-
  $("episodeSeason").value=ep.seasonId;
  $("episodeNumber").value=ep.number;
  $("episodeName").value=ep.name||"";
@@ -951,28 +855,18 @@ function editEpisode(v){
  $("episodeVideo").value=ep.video||"";
  $("episodeImageUrl").value=ep.image||"";
  $("episodeImageFile").value="";
-
- if(ep.image){
-  $("episodeImagePreview").src=ep.image;
-  $("episodeImagePreview").style.display="block";
- }
-
+ if(ep.image){$("episodeImagePreview").src=ep.image;$("episodeImagePreview").style.display="block";}
  $("episodeFormTitle").textContent="Editar episódio";
 }
 
 async function deleteEpisode(v){
  if(!confirm("Excluir este episódio?"))return;
-
  try{
   const {error}=await supabase.from("episodes").delete().eq("id",v);
   if(error)throw error;
-
   await loadDatabase();
   notify("Episódio excluído!");
-
- }catch(error){
-  notify("Erro ao excluir: "+errorMessage(error));
- }
+ }catch(error){notify("Erro ao excluir: "+errorMessage(error));}
 }
 
 /* LISTAGENS */
@@ -1005,45 +899,25 @@ function animeRow(a){
 }
 
 function renderRecent(){
- const items=[...database.animes]
-  .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))
-  .slice(0,5);
-
- $("recentAnimes").innerHTML=items.length
-  ?items.map(animeRow).join("")
-  :empty("Nenhum anime cadastrado","Seu catálogo ainda está vazio.");
+ const items=[...database.animes].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
+ $("recentAnimes").innerHTML=items.length?items.map(animeRow).join(""):empty("Nenhum anime cadastrado","Seu catálogo ainda está vazio.");
 }
 
 function renderLibrary(){
  const q=$("librarySearch").value.toLowerCase().trim();
-
- const items=database.animes.filter(a=>
-  (a.name||"").toLowerCase().includes(q)||
-  (a.genre||"").toLowerCase().includes(q)
- );
-
- $("libraryList").innerHTML=items.length
-  ?items.map(animeRow).join("")
-  :empty("Nenhum anime encontrado","Cadastre um anime ou pesquise outro nome.");
+ const items=database.animes.filter(a=>(a.name||"").toLowerCase().includes(q)||(a.genre||"").toLowerCase().includes(q));
+ $("libraryList").innerHTML=items.length?items.map(animeRow).join(""):empty("Nenhum anime encontrado","Cadastre um anime ou pesquise outro nome.");
 }
 
 $("librarySearch").addEventListener("input",renderLibrary);
 
 function renderSeasons(){
- const items=[...database.seasons].sort((a,b)=>
-  (animeById(a.animeId)?.name||"").localeCompare(animeById(b.animeId)?.name||"")||
-  a.number-b.number
- );
-
+ const items=[...database.seasons].sort((a,b)=>(animeById(a.animeId)?.name||"").localeCompare(animeById(b.animeId)?.name||"")||a.number-b.number);
  $("seasonList").innerHTML=items.length?items.map(s=>{
   const a=animeById(s.animeId);
   const count=database.episodes.filter(ep=>ep.seasonId===s.id).length;
-
   return `<div class="episode-row">
-   <div>
-    <strong>${esc(a?.name||"Anime")} — Temporada ${s.number}</strong>
-    <small>${esc(s.name||"Sem nome")} · ${count} episódios</small>
-   </div>
+   <div><strong>${esc(a?.name||"Anime")} — Temporada ${s.number}</strong><small>${esc(s.name||"Sem nome")} · ${count} episódios</small></div>
    <div class="row-actions">
     <button class="btn btn-secondary btn-small" onclick="editSeason('${s.id}')">Editar</button>
     <button class="btn btn-danger btn-small" onclick="deleteSeason('${s.id}')">Excluir</button>
@@ -1053,21 +927,12 @@ function renderSeasons(){
 }
 
 function renderEpisodes(){
- const items=[...database.episodes].sort((a,b)=>
-  (animeById(a.animeId)?.name||"").localeCompare(animeById(b.animeId)?.name||"")||
-  (seasonById(a.seasonId)?.number||0)-(seasonById(b.seasonId)?.number||0)||
-  a.number-b.number
- );
-
+ const items=[...database.episodes].sort((a,b)=>(animeById(a.animeId)?.name||"").localeCompare(animeById(b.animeId)?.name||"")||(seasonById(a.seasonId)?.number||0)-(seasonById(b.seasonId)?.number||0)||a.number-b.number);
  $("episodeList").innerHTML=items.length?items.map(ep=>{
   const a=animeById(ep.animeId);
   const s=seasonById(ep.seasonId);
-
   return `<div class="episode-row">
-   <div>
-    <strong>${esc(a?.name||"Anime")} · EP ${ep.number}${ep.name?" — "+esc(ep.name):""}</strong>
-    <small>Temporada ${s?.number||"?"} · ${esc(s?.name||"")}</small>
-   </div>
+   <div><strong>${esc(a?.name||"Anime")} · EP ${ep.number}${ep.name?" — "+esc(ep.name):""}</strong><small>Temporada ${s?.number||"?"} · ${esc(s?.name||"")}</small></div>
    <div class="row-actions">
     <button class="btn btn-secondary btn-small" onclick="editEpisode('${ep.id}')">Editar</button>
     <button class="btn btn-danger btn-small" onclick="deleteEpisode('${ep.id}')">Excluir</button>
@@ -1082,9 +947,7 @@ function previewAnime(v){
  const a=animeById(v);
  if(!a)return;
 
- const seasons=database.seasons
-  .filter(s=>s.animeId===v)
-  .sort((x,y)=>x.number-y.number);
+ const seasons=database.seasons.filter(s=>s.animeId===v).sort((x,y)=>x.number-y.number);
 
  $("previewContent").innerHTML=`
  <div class="preview-card">
@@ -1103,22 +966,15 @@ function previewAnime(v){
  <div class="separator"></div>
  <h3 style="font-size:14px;margin-bottom:15px">Temporadas e episódios</h3>
  ${seasons.length?seasons.map(s=>{
-  const eps=database.episodes
-   .filter(ep=>ep.seasonId===s.id)
-   .sort((x,y)=>x.number-y.number);
-
+  const eps=database.episodes.filter(ep=>ep.seasonId===s.id).sort((x,y)=>x.number-y.number);
   return `<div style="margin-bottom:18px">
    <strong>Temporada ${s.number} ${s.name?"— "+esc(s.name):""}</strong>
    <p style="font-size:11px;color:#888;margin:7px 0">${esc(s.description||"")}</p>
    ${eps.length?eps.map(ep=>`
     <div class="episode-row">
-     <div>
-      <strong>EP ${ep.number} ${esc(ep.name||"")}</strong>
-      <small>${esc(ep.description||"Sem descrição")}</small>
-     </div>
+     <div><strong>EP ${ep.number} ${esc(ep.name||"")}</strong><small>${esc(ep.description||"Sem descrição")}</small></div>
      <button class="btn btn-secondary btn-small" onclick="openVideo('${ep.id}')">Abrir vídeo</button>
-    </div>
-   `).join(""):empty("Sem episódios","Adicione episódios a esta temporada.")}
+    </div>`).join(""):empty("Sem episódios","Adicione episódios a esta temporada.")}
   </div>`;
  }).join(""):empty("Nenhuma temporada","Este anime ainda não possui temporadas.")}
  `;
@@ -1128,14 +984,11 @@ function previewAnime(v){
 
 function openVideo(v){
  const ep=episodeById(v);
-
  if(!ep?.video)return notify("Este episódio não possui link.");
-
  window.open(ep.video,"_blank","noopener,noreferrer");
 }
 
 /* INÍCIO */
-
 checkSession();
 </script>
 </body>
