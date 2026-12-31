@@ -6,14 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>DZ OTAKU — Admin</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
-  --bg:#090909;--surface:#111;--surface2:#171717;
-  --border:#292929;--white:#fff;--muted:#858585;
-}
+:root{--bg:#090909;--surface:#111;--surface2:#171717;--border:#292929;--white:#fff;--muted:#858585}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:#fff;font-family:Inter,Arial,sans-serif;min-height:100vh;font-size:14px}
 button,input,textarea,select{font:inherit}
@@ -114,7 +109,7 @@ button{cursor:pointer}
 .login-box p{font-size:12px;color:#888;line-height:1.6;margin-bottom:22px}
 .login-box .field{margin-bottom:15px}
 .login-box .btn{width:100%;margin-top:8px;padding:13px}
-.login-error{color:#ff8888;font-size:11px;line-height:1.5;margin-top:13px;display:none}
+.login-error{color:#ff8888;font-size:11px;line-height:1.6;margin-top:13px;display:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .loading{opacity:.55;pointer-events:none}
 .checkline{display:flex;align-items:center;gap:9px;background:#0b0b0b;border:1px solid #303030;border-radius:7px;padding:12px}
 .checkline input{width:16px;height:16px;accent-color:white}
@@ -140,253 +135,211 @@ button{cursor:pointer}
 @media(max-width:390px){.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.panel{padding:15px}}
 </style>
 </head>
-
 <body>
-
 <div class="login-screen" id="loginScreen">
-  <div class="login-box">
-    <div class="login-logo">
-      <div class="brand-mark">DZ</div>
-      <div class="brand-name">DZ <span>OTAKU</span></div>
-    </div>
-    <h1>Acesso administrativo</h1>
-    <p>Entre com sua conta autorizada para gerenciar o catálogo do DZ OTAKU.</p>
-    <form id="loginForm">
-      <div class="field">
-        <label>E-mail</label>
-        <input id="loginEmail" type="email" required autocomplete="username" placeholder="Seu e-mail">
-      </div>
-      <div class="field">
-        <label>Senha</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha">
-      </div>
-      <button class="btn btn-primary" id="loginButton" type="submit">Entrar no painel</button>
-      <div class="login-error" id="loginError"></div>
-    </form>
-  </div>
+ <div class="login-box">
+  <div class="login-logo"><div class="brand-mark">DZ</div><div class="brand-name">DZ <span>OTAKU</span></div></div>
+  <h1>Acesso administrativo</h1>
+  <p>Entre com sua conta autorizada para gerenciar o catálogo do DZ OTAKU.</p>
+  <form id="loginForm">
+   <div class="field"><label>E-mail</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Seu e-mail"></div>
+   <div class="field"><label>Senha</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Sua senha"></div>
+   <button class="btn btn-primary" id="loginButton" type="submit">Entrar no painel</button>
+   <div class="login-error" id="loginError"></div>
+  </form>
+ </div>
 </div>
 
 <aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="brand-mark">DZ</div>
-    <div class="brand-name">DZ <span>OTAKU</span></div>
-  </div>
-  <div class="nav-label">MENU PRINCIPAL</div>
-  <nav class="nav">
-    <button class="active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
-    <button data-page="animes"><span class="nav-icon">▣</span> Animes</button>
-    <button data-page="temporadas"><span class="nav-icon">▤</span> Temporadas</button>
-    <button data-page="episodios"><span class="nav-icon">▷</span> Episódios</button>
-    <button data-page="biblioteca"><span class="nav-icon">▥</span> Biblioteca</button>
-  </nav>
-  <div class="side-bottom">
-    <strong>DZ OTAKU ADMIN</strong><br>
-    Sistema de gerenciamento<br>
-    Versão 3.0 · Supabase
-  </div>
+ <div class="brand"><div class="brand-mark">DZ</div><div class="brand-name">DZ <span>OTAKU</span></div></div>
+ <div class="nav-label">MENU PRINCIPAL</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+  <button data-page="animes"><span class="nav-icon">▣</span> Animes</button>
+  <button data-page="temporadas"><span class="nav-icon">▤</span> Temporadas</button>
+  <button data-page="episodios"><span class="nav-icon">▷</span> Episódios</button>
+  <button data-page="biblioteca"><span class="nav-icon">▥</span> Biblioteca</button>
+ </nav>
+ <div class="side-bottom"><strong>DZ OTAKU ADMIN</strong><br>Sistema de gerenciamento<br>Versão 3.1 · Supabase</div>
 </aside>
-
 <div class="backdrop" id="backdrop"></div>
 
 <main class="main">
 <header class="header">
-  <div style="display:flex;align-items:center;gap:12px">
-    <button class="menu-btn" id="menuMobile">☰</button>
-    <div>
-      <h1 id="pageTitle">Dashboard</h1>
-      <p>Bem-vindo ao gerenciamento do DZ OTAKU.</p>
-    </div>
-  </div>
-  <div class="header-right">
-    <div class="admin-profile">
-      <div class="avatar">A</div>
-      <div><strong id="adminEmail">Administrador</strong><small>Painel de controle</small></div>
-    </div>
-    <button class="btn btn-secondary" id="logoutButton">Sair</button>
-  </div>
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="menu-btn" id="menuMobile">☰</button>
+  <div><h1 id="pageTitle">Dashboard</h1><p>Bem-vindo ao gerenciamento do DZ OTAKU.</p></div>
+ </div>
+ <div class="header-right">
+  <div class="admin-profile"><div class="avatar">A</div><div><strong id="adminEmail">Administrador</strong><small>Painel de controle</small></div></div>
+  <button class="btn btn-secondary" id="logoutButton">Sair</button>
+ </div>
 </header>
 
 <section class="page active" id="page-dashboard">
-  <div class="eyebrow">VISÃO GERAL</div>
-  <div class="stats">
-    <div class="stat"><div class="stat-top"><span class="stat-label">ANIMES</span><span class="stat-icon">▣</span></div><strong id="statAnimes">0</strong><small>Total de animes cadastrados</small></div>
-    <div class="stat"><div class="stat-top"><span class="stat-label">TEMPORADAS</span><span class="stat-icon">▤</span></div><strong id="statSeasons">0</strong><small>Temporadas cadastradas</small></div>
-    <div class="stat"><div class="stat-top"><span class="stat-label">EPISÓDIOS</span><span class="stat-icon">▷</span></div><strong id="statEpisodes">0</strong><small>Episódios cadastrados</small></div>
-    <div class="stat"><div class="stat-top"><span class="stat-label">CONTEÚDOS</span><span class="stat-icon">◫</span></div><strong id="statTotal">0</strong><small>Itens no sistema</small></div>
-  </div>
-  <div class="heading-row"><div><h2>Ações rápidas</h2><p>Gerencie o catálogo do seu site.</p></div></div>
-  <div class="grid-actions">
-    <button class="action-card" onclick="showPage('animes')"><div class="action-symbol">＋</div><strong>Novo anime</strong><p>Cadastre um anime, adicione a capa e as informações principais.</p></button>
-    <button class="action-card" onclick="showPage('temporadas')"><div class="action-symbol">▤</div><strong>Nova temporada</strong><p>Organize temporadas e vincule cada uma ao anime correto.</p></button>
-    <button class="action-card" onclick="showPage('episodios')"><div class="action-symbol">▷</div><strong>Novo episódio</strong><p>Adicione episódios, descrições e endereços dos vídeos.</p></button>
-  </div>
-  <div class="separator"></div>
-  <div class="list-head">
-    <div><h2 style="font-size:15px">Adicionados recentemente</h2><p style="font-size:11px;color:#777;margin-top:5px">Últimos animes cadastrados.</p></div>
-    <button class="btn btn-secondary btn-small" onclick="showPage('biblioteca')">Ver biblioteca →</button>
-  </div>
-  <div class="anime-list" id="recentAnimes"></div>
+ <div class="eyebrow">VISÃO GERAL</div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top"><span class="stat-label">ANIMES</span><span class="stat-icon">▣</span></div><strong id="statAnimes">0</strong><small>Total de animes cadastrados</small></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">TEMPORADAS</span><span class="stat-icon">▤</span></div><strong id="statSeasons">0</strong><small>Temporadas cadastradas</small></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">EPISÓDIOS</span><span class="stat-icon">▷</span></div><strong id="statEpisodes">0</strong><small>Episódios cadastrados</small></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">CONTEÚDOS</span><span class="stat-icon">◫</span></div><strong id="statTotal">0</strong><small>Itens no sistema</small></div>
+ </div>
+ <div class="heading-row"><div><h2>Ações rápidas</h2><p>Gerencie o catálogo do seu site.</p></div></div>
+ <div class="grid-actions">
+  <button class="action-card" onclick="showPage('animes')"><div class="action-symbol">＋</div><strong>Novo anime</strong><p>Cadastre um anime, adicione a capa e as informações principais.</p></button>
+  <button class="action-card" onclick="showPage('temporadas')"><div class="action-symbol">▤</div><strong>Nova temporada</strong><p>Organize temporadas e vincule cada uma ao anime correto.</p></button>
+  <button class="action-card" onclick="showPage('episodios')"><div class="action-symbol">▷</div><strong>Novo episódio</strong><p>Adicione episódios, descrições e endereços dos vídeos.</p></button>
+ </div>
+ <div class="separator"></div>
+ <div class="list-head"><div><h2 style="font-size:15px">Adicionados recentemente</h2><p style="font-size:11px;color:#777;margin-top:5px">Últimos animes cadastrados.</p></div><button class="btn btn-secondary btn-small" onclick="showPage('biblioteca')">Ver biblioteca →</button></div>
+ <div class="anime-list" id="recentAnimes"></div>
 </section>
 
 <section class="page" id="page-animes">
-  <div class="eyebrow">CATÁLOGO / ANIMES</div>
-  <div class="panel">
-    <div class="heading-row"><div><h2 id="animeFormTitle">Cadastrar anime</h2><p>Preencha os dados principais do anime.</p></div></div>
-    <form id="animeForm">
-      <input type="hidden" id="animeEditId">
-      <div class="form-grid">
-        <div class="field full"><label>Nome do anime *</label><input id="animeName" required placeholder="Digite o nome do anime"></div>
-        <div class="field"><label>Gênero</label><input id="animeGenre" placeholder="Ação, aventura, fantasia..."></div>
-        <div class="field"><label>Data de lançamento</label><input id="animeDate" type="date"></div>
-        <div class="field"><label>Ano de lançamento</label><input id="animeYear" type="number" min="1900" max="2200" placeholder="2025"></div>
-        <div class="field"><label>Status</label><select id="animeStatus"><option>Em lançamento</option><option>Completo</option><option>Em breve</option><option>Pausado</option></select></div>
-        <div class="field full">
-          <label>Capa / poster do anime</label>
-          <input id="animeImageFile" type="file" accept="image/*">
-          <input id="animeImageUrl" placeholder="Ou cole o endereço da imagem">
-          <img id="animeImagePreview" class="preview-image" alt="Capa">
-          <span class="hint">A imagem escolhida será enviada ao armazenamento do Supabase.</span>
-        </div>
-        <div class="field">
-          <label>Visualizações da semana</label>
-          <input id="animeWeeklyViews" type="number" min="0" value="0" placeholder="0">
-          <span class="hint">Usado para ordenar os mais assistidos da semana.</span>
-        </div>
-        <div class="field">
-          <label>Disponibilidade</label>
-          <div class="checkline">
-            <input id="animeDubbed" type="checkbox">
-            <label for="animeDubbed">Este anime possui dublagem</label>
-          </div>
-        </div>
-        <div class="field full"><label>Descrição / sinopse</label><textarea id="animeDescription" placeholder="Descreva a história do anime..."></textarea></div>
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" type="submit" id="saveAnimeBtn">Salvar anime</button>
-        <button class="btn btn-secondary" type="button" onclick="resetAnimeForm()">Cancelar / Limpar</button>
-      </div>
-    </form>
-  </div>
+ <div class="eyebrow">CATÁLOGO / ANIMES</div>
+ <div class="panel">
+  <div class="heading-row"><div><h2 id="animeFormTitle">Cadastrar anime</h2><p>Preencha os dados principais do anime.</p></div></div>
+  <form id="animeForm">
+   <input type="hidden" id="animeEditId">
+   <div class="form-grid">
+    <div class="field full"><label>Nome do anime *</label><input id="animeName" required placeholder="Digite o nome do anime"></div>
+    <div class="field"><label>Gênero</label><input id="animeGenre" placeholder="Ação, aventura, fantasia..."></div>
+    <div class="field"><label>Data de lançamento</label><input id="animeDate" type="date"></div>
+    <div class="field"><label>Ano de lançamento</label><input id="animeYear" type="number" min="1900" max="2200" placeholder="2025"></div>
+    <div class="field"><label>Status</label><select id="animeStatus"><option>Em lançamento</option><option>Completo</option><option>Em breve</option><option>Pausado</option></select></div>
+    <div class="field full"><label>Capa / poster do anime</label><input id="animeImageFile" type="file" accept="image/*"><input id="animeImageUrl" placeholder="Ou cole o endereço da imagem"><img id="animeImagePreview" class="preview-image" alt="Capa"><span class="hint">A imagem será enviada ao armazenamento do Supabase.</span></div>
+    <div class="field"><label>Visualizações da semana</label><input id="animeWeeklyViews" type="number" min="0" value="0"></div>
+    <div class="field"><label>Disponibilidade</label><div class="checkline"><input id="animeDubbed" type="checkbox"><label for="animeDubbed">Este anime possui dublagem</label></div></div>
+    <div class="field full"><label>Descrição / sinopse</label><textarea id="animeDescription" placeholder="Descreva a história do anime..."></textarea></div>
+   </div>
+   <div class="actions"><button class="btn btn-primary" type="submit" id="saveAnimeBtn">Salvar anime</button><button class="btn btn-secondary" type="button" onclick="resetAnimeForm()">Cancelar / Limpar</button></div>
+  </form>
+ </div>
 </section>
 
 <section class="page" id="page-temporadas">
-  <div class="eyebrow">CATÁLOGO / TEMPORADAS</div>
-  <div class="panel">
-    <div class="heading-row"><div><h2 id="seasonFormTitle">Cadastrar temporada</h2><p>Vincule uma temporada ao anime correspondente.</p></div></div>
-    <form id="seasonForm">
-      <input type="hidden" id="seasonEditId">
-      <div class="form-grid">
-        <div class="field full"><label>Anime relacionado *</label><select id="seasonAnime" required><option value="">Selecione um anime</option></select></div>
-        <div class="field"><label>Número da temporada *</label><input id="seasonNumber" type="number" min="1" required placeholder="1"></div>
-        <div class="field"><label>Nome da temporada</label><input id="seasonName" placeholder="Ex: O início da jornada"></div>
-        <div class="field full"><label>Descrição da temporada</label><textarea id="seasonDescription" placeholder="Descrição..."></textarea></div>
-      </div>
-      <div class="actions"><button class="btn btn-primary" type="submit">Salvar temporada</button><button class="btn btn-secondary" type="button" onclick="resetSeasonForm()">Limpar</button></div>
-    </form>
-  </div>
-  <div class="panel"><div class="heading-row"><div><h2>Temporadas cadastradas</h2><p>Gerencie as temporadas existentes.</p></div></div><div id="seasonList"></div></div>
+ <div class="eyebrow">CATÁLOGO / TEMPORADAS</div>
+ <div class="panel">
+  <div class="heading-row"><div><h2 id="seasonFormTitle">Cadastrar temporada</h2><p>Vincule uma temporada ao anime correspondente.</p></div></div>
+  <form id="seasonForm">
+   <input type="hidden" id="seasonEditId">
+   <div class="form-grid">
+    <div class="field full"><label>Anime relacionado *</label><select id="seasonAnime" required><option value="">Selecione um anime</option></select></div>
+    <div class="field"><label>Número da temporada *</label><input id="seasonNumber" type="number" min="1" required placeholder="1"></div>
+    <div class="field"><label>Nome da temporada</label><input id="seasonName" placeholder="Ex: O início da jornada"></div>
+    <div class="field full"><label>Descrição da temporada</label><textarea id="seasonDescription"></textarea></div>
+   </div>
+   <div class="actions"><button class="btn btn-primary" type="submit">Salvar temporada</button><button class="btn btn-secondary" type="button" onclick="resetSeasonForm()">Limpar</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="heading-row"><div><h2>Temporadas cadastradas</h2><p>Gerencie as temporadas existentes.</p></div></div><div id="seasonList"></div></div>
 </section>
 
 <section class="page" id="page-episodios">
-  <div class="eyebrow">CATÁLOGO / EPISÓDIOS</div>
-  <div class="panel">
-    <div class="heading-row"><div><h2 id="episodeFormTitle">Cadastrar episódio</h2><p>Adicione um episódio à temporada correta.</p></div></div>
-    <form id="episodeForm">
-      <input type="hidden" id="episodeEditId">
-      <div class="form-grid">
-        <div class="field full"><label>Anime *</label><select id="episodeAnime" required><option value="">Selecione um anime</option></select></div>
-        <div class="field full"><label>Temporada *</label><select id="episodeSeason" required><option value="">Selecione o anime primeiro</option></select></div>
-        <div class="field"><label>Número do episódio *</label><input id="episodeNumber" type="number" min="1" required placeholder="1"></div>
-        <div class="field"><label>Nome do episódio</label><input id="episodeName" placeholder="Nome do episódio"></div>
-        <div class="field full">
-          <label>Imagem do episódio</label>
-          <input id="episodeImageFile" type="file" accept="image/*">
-          <input id="episodeImageUrl" placeholder="Ou cole a URL da imagem">
-          <img id="episodeImagePreview" class="preview-image" alt="Imagem do episódio">
-        </div>
-        <div class="field full"><label>Descrição do episódio</label><textarea id="episodeDescription" placeholder="Descrição do episódio..."></textarea></div>
-        <div class="field full"><label>Link do vídeo *</label><input id="episodeVideo" type="url" required placeholder="https://..."><span class="hint">Informe o endereço do vídeo ou do player.</span></div>
-      </div>
-      <div class="actions"><button class="btn btn-primary" type="submit">Salvar episódio</button><button class="btn btn-secondary" type="button" onclick="resetEpisodeForm()">Limpar</button></div>
-    </form>
-  </div>
-  <div class="panel"><div class="heading-row"><div><h2>Episódios cadastrados</h2><p>Todos os episódios do catálogo.</p></div></div><div id="episodeList"></div></div>
+ <div class="eyebrow">CATÁLOGO / EPISÓDIOS</div>
+ <div class="panel">
+  <div class="heading-row"><div><h2 id="episodeFormTitle">Cadastrar episódio</h2><p>Adicione um episódio à temporada correta.</p></div></div>
+  <form id="episodeForm">
+   <input type="hidden" id="episodeEditId">
+   <div class="form-grid">
+    <div class="field full"><label>Anime *</label><select id="episodeAnime" required><option value="">Selecione um anime</option></select></div>
+    <div class="field full"><label>Temporada *</label><select id="episodeSeason" required><option value="">Selecione o anime primeiro</option></select></div>
+    <div class="field"><label>Número do episódio *</label><input id="episodeNumber" type="number" min="1" required placeholder="1"></div>
+    <div class="field"><label>Nome do episódio</label><input id="episodeName" placeholder="Nome do episódio"></div>
+    <div class="field full"><label>Imagem do episódio</label><input id="episodeImageFile" type="file" accept="image/*"><input id="episodeImageUrl" placeholder="Ou cole a URL da imagem"><img id="episodeImagePreview" class="preview-image" alt="Imagem do episódio"></div>
+    <div class="field full"><label>Descrição do episódio</label><textarea id="episodeDescription"></textarea></div>
+    <div class="field full"><label>Link do vídeo *</label><input id="episodeVideo" type="url" required placeholder="https://..."><span class="hint">Informe o endereço do vídeo ou do player.</span></div>
+   </div>
+   <div class="actions"><button class="btn btn-primary" type="submit">Salvar episódio</button><button class="btn btn-secondary" type="button" onclick="resetEpisodeForm()">Limpar</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="heading-row"><div><h2>Episódios cadastrados</h2><p>Todos os episódios do catálogo.</p></div></div><div id="episodeList"></div></div>
 </section>
 
 <section class="page" id="page-biblioteca">
-  <div class="eyebrow">GERENCIAMENTO / BIBLIOTECA</div>
-  <div class="panel">
-    <div class="list-head">
-      <div><h2 style="font-size:16px">Biblioteca de animes</h2><p style="color:#777;font-size:11px;margin-top:5px">Visualize e gerencie seu catálogo.</p></div>
-      <input class="search" id="librarySearch" placeholder="Pesquisar anime...">
-    </div>
-    <div id="libraryList" class="anime-list"></div>
-  </div>
+ <div class="eyebrow">GERENCIAMENTO / BIBLIOTECA</div>
+ <div class="panel">
+  <div class="list-head"><div><h2 style="font-size:16px">Biblioteca de animes</h2><p style="color:#777;font-size:11px;margin-top:5px">Visualize e gerencie seu catálogo.</p></div><input class="search" id="librarySearch" placeholder="Pesquisar anime..."></div>
+  <div id="libraryList" class="anime-list"></div>
+ </div>
 </section>
 
 <section class="page" id="page-preview">
-  <div class="eyebrow">VISUALIZAÇÃO / ANIME</div>
-  <div class="panel"><h2 style="font-size:16px;margin-bottom:20px">Pré-visualização</h2><div id="previewContent"></div></div>
+ <div class="eyebrow">VISUALIZAÇÃO / ANIME</div>
+ <div class="panel"><h2 style="font-size:16px;margin-bottom:20px">Pré-visualização</h2><div id="previewContent"></div></div>
 </section>
 </main>
-
 <div class="toast" id="toast"></div>
 
 <script>
-/* CONFIGURAÇÃO DO SUPABASE */
 const SUPABASE_URL="https://vnxyjmbgixpmlysmudmg.supabase.co";
 const SUPABASE_KEY="sb_publishable_Y6jJJMJOTALXwqcnuK3wgg_giBWl-If";
 const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let database={animes:[],seasons:[],episodes:[]};
 let currentUser=null;
-let loading=false;
-
 const $=id=>document.getElementById(id);
 
-function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function notify(message){
  const t=$("toast");t.textContent=message;t.classList.add("show");
- clearTimeout(notify.timer);
- notify.timer=setTimeout(()=>t.classList.remove("show"),2800);
+ clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove("show"),3500);
 }
 function setBusy(button,busy,label){
  if(!button)return;
- button.disabled=busy;
- button.style.opacity=busy?".6":"1";
+ button.disabled=busy;button.style.opacity=busy?".6":"1";
  if(busy){button.dataset.oldText=button.textContent;button.textContent=label||"Aguarde..."}
  else if(button.dataset.oldText){button.textContent=button.dataset.oldText;delete button.dataset.oldText}
 }
 function errorMessage(error){
- console.error(error);
+ console.error("DZ OTAKU:",error);
  return error?.message||"Ocorreu um erro. Tente novamente.";
 }
 function animeById(v){return database.animes.find(a=>a.id===v)}
 function seasonById(v){return database.seasons.find(s=>s.id===v)}
 function episodeById(v){return database.episodes.find(e=>e.id===v)}
 
+/* AUTENTICAÇÃO E VERIFICAÇÃO DO ADMIN */
 async function verifyAdmin(user){
- const {data,error}=await supabase.from("dz_admins")
-  .select("user_id").eq("user_id",user.id).maybeSingle();
- if(error)throw error;
+ if(!user?.id)throw new Error("O Supabase não retornou o ID da conta autenticada.");
+ const {data,error}=await supabase
+  .from("dz_admins")
+  .select("user_id")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error){
+  if(error.code==="42501")throw new Error("A consulta foi bloqueada pelas políticas RLS da tabela dz_admins. Confira a política de leitura do próprio administrador.");
+  throw new Error("Não foi possível consultar dz_admins: "+error.message+" (código "+(error.code||"sem código")+")");
+ }
  return !!data;
 }
 
-async function login(email,password){
- const {data,error}=await supabase.auth.signInWithPassword({email,password});
- if(error)throw error;
- if(!data.user)throw new Error("Não foi possível identificar o usuário.");
- const allowed=await verifyAdmin(data.user);
+async function authorizeUser(user){
+ const allowed=await verifyAdmin(user);
  if(!allowed){
-  await supabase.auth.signOut();
-  throw new Error("Esta conta não está autorizada como administradora. Confira o UUID na tabela dz_admins.");
+  throw new Error("Login realizado, mas esta conta não foi encontrada em dz_admins.\nID autenticado: "+user.id+"\nConfira se esse UUID é exatamente igual ao user_id cadastrado no Supabase.");
  }
- currentUser=data.user;
- $("adminEmail").textContent=data.user.email||"Administrador";
+ currentUser=user;
+ $("adminEmail").textContent=user.email||"Administrador";
  $("loginScreen").style.display="none";
  await loadDatabase();
+}
+
+async function login(email,password){
+ const {data,error}=await supabase.auth.signInWithPassword({
+  email:email.trim(),
+  password
+ });
+ if(error)throw new Error("Falha no login: "+error.message);
+ if(!data.user)throw new Error("O Supabase não retornou os dados do usuário.");
+ try{
+  await authorizeUser(data.user);
+ }catch(error){
+  await supabase.auth.signOut();
+  currentUser=null;
+  throw error;
+ }
 }
 
 $("loginForm").addEventListener("submit",async e=>{
@@ -395,7 +348,7 @@ $("loginForm").addEventListener("submit",async e=>{
  errorBox.style.display="none";
  setBusy(button,true,"Verificando...");
  try{
-  await login($("loginEmail").value.trim(),$("loginPassword").value);
+  await login($("loginEmail").value,$("loginPassword").value);
   notify("Login realizado com sucesso!");
  }catch(error){
   errorBox.textContent=errorMessage(error);
@@ -404,7 +357,7 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 
 $("logoutButton").addEventListener("click",async()=>{
- await supabase.auth.signOut();
+ try{await supabase.auth.signOut()}catch(error){console.error(error)}
  currentUser=null;
  database={animes:[],seasons:[],episodes:[]};
  $("loginScreen").style.display="flex";
@@ -417,24 +370,18 @@ async function checkSession(){
  try{
   const {data,error}=await supabase.auth.getSession();
   if(error)throw error;
-  const user=data.session?.user;
-  if(!user)return;
-  const allowed=await verifyAdmin(user);
-  if(!allowed){
-   await supabase.auth.signOut();
-   notify("Sua conta não tem autorização administrativa.");
-   return;
-  }
-  currentUser=user;
-  $("adminEmail").textContent=user.email||"Administrador";
-  $("loginScreen").style.display="none";
-  await loadDatabase();
+  if(!data.session?.user)return;
+  await authorizeUser(data.session.user);
  }catch(error){
-  console.error(error);
+  console.error("Verificação de sessão:",error);
+  currentUser=null;
   $("loginScreen").style.display="flex";
+  $("loginError").textContent=errorMessage(error);
+  $("loginError").style.display="block";
  }
 }
 
+/* BANCO DE DADOS */
 async function loadDatabase(){
  if(!currentUser)return;
  try{
@@ -446,34 +393,22 @@ async function loadDatabase(){
   if(a.error)throw a.error;
   if(s.error)throw s.error;
   if(e.error)throw e.error;
-
-  database.animes=(a.data||[]).map(x=>({
-   ...x,date:x.release_date||"",
-   year:x.year??"",
-   dubbed:!!x.dubbed,
-   weekly_views:Number(x.weekly_views||0)
-  }));
+  database.animes=(a.data||[]).map(x=>({...x,date:x.release_date||"",year:x.year??"",dubbed:!!x.dubbed,weekly_views:Number(x.weekly_views||0)}));
   database.seasons=(s.data||[]).map(x=>({...x,animeId:x.anime_id}));
-  database.episodes=(e.data||[]).map(x=>({
-   ...x,animeId:x.anime_id,seasonId:x.season_id
-  }));
+  database.episodes=(e.data||[]).map(x=>({...x,animeId:x.anime_id,seasonId:x.season_id}));
   updateAll();
- }catch(error){
-  notify("Erro ao carregar dados: "+errorMessage(error));
- }
+ }catch(error){notify("Erro ao carregar dados: "+errorMessage(error))}
 }
 
 async function uploadImage(file,folder){
  if(!file)return "";
- if(!file.type.startsWith("image/"))throw new Error("Selecione um arquivo de imagem válido.");
+ if(!file.type.startsWith("image/"))throw new Error("Selecione uma imagem válida.");
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+safeName;
  const {error}=await supabase.storage.from("dzotaku-images").upload(path,file,{upsert:true});
  if(error)throw error;
- const {data}=supabase.storage.from("dzotaku-images").getPublicUrl(path);
- return data.publicUrl;
+ return supabase.storage.from("dzotaku-images").getPublicUrl(path).data.publicUrl;
 }
-
 async function getImage(fileId,urlId,old,folder){
  const file=$(fileId).files[0];
  if(file)return await uploadImage(file,folder);
@@ -487,8 +422,7 @@ function showPage(name){
  document.querySelector('[data-page="'+name+'"]')?.classList.add("active");
  const titles={dashboard:"Dashboard",animes:"Animes",temporadas:"Temporadas",episodios:"Episódios",biblioteca:"Biblioteca",preview:"Pré-visualização"};
  $("pageTitle").textContent=titles[name]||"DZ OTAKU";
- closeMenu();
- updateAll();
+ closeMenu();updateAll();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 const sidebar=$("sidebar"),backdrop=$("backdrop");
@@ -496,9 +430,7 @@ $("menuMobile").onclick=()=>{sidebar.classList.toggle("open");backdrop.classList
 backdrop.onclick=closeMenu;
 function closeMenu(){sidebar.classList.remove("open");backdrop.classList.remove("show")}
 
-function updateAll(){
- updateStats();updateSelects();renderRecent();renderLibrary();renderSeasons();renderEpisodes();
-}
+function updateAll(){updateStats();updateSelects();renderRecent();renderLibrary();renderSeasons();renderEpisodes()}
 function updateStats(){
  $("statAnimes").textContent=database.animes.length;
  $("statSeasons").textContent=database.seasons.length;
@@ -506,8 +438,7 @@ function updateStats(){
  $("statTotal").textContent=database.animes.length+database.seasons.length+database.episodes.length;
 }
 function updateSelects(){
- const a=$("seasonAnime"),b=$("episodeAnime");
- const av=a.value,bv=b.value;
+ const a=$("seasonAnime"),b=$("episodeAnime"),av=a.value,bv=b.value;
  const opts='<option value="">Selecione um anime</option>'+database.animes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
  a.innerHTML=opts;b.innerHTML=opts;
  if(database.animes.some(x=>x.id===av))a.value=av;
@@ -540,211 +471,99 @@ setupImage("animeImageFile","animeImageUrl","animeImagePreview");
 setupImage("episodeImageFile","episodeImageUrl","episodeImagePreview");
 
 $("animeForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const button=$("saveAnimeBtn");
- setBusy(button,true,"Salvando...");
+ e.preventDefault();const button=$("saveAnimeBtn");setBusy(button,true,"Salvando...");
  try{
   const edit=$("animeEditId").value,old=animeById(edit);
   const image=await getImage("animeImageFile","animeImageUrl",old?.image,"animes");
-  const payload={
-   name:$("animeName").value.trim(),
-   genre:$("animeGenre").value.trim(),
-   release_date:$("animeDate").value||null,
-   year:$("animeYear").value?Number($("animeYear").value):null,
-   status:$("animeStatus").value,
-   image:image||null,
-   description:$("animeDescription").value.trim(),
-   dubbed:$("animeDubbed").checked,
-   weekly_views:Math.max(0,Number($("animeWeeklyViews").value)||0)
-  };
+  const payload={name:$("animeName").value.trim(),genre:$("animeGenre").value.trim(),release_date:$("animeDate").value||null,year:$("animeYear").value?Number($("animeYear").value):null,status:$("animeStatus").value,image:image||null,description:$("animeDescription").value.trim(),dubbed:$("animeDubbed").checked,weekly_views:Math.max(0,Number($("animeWeeklyViews").value)||0)};
   if(!payload.name)throw new Error("Informe o nome do anime.");
-  let result;
-  if(edit){
-   result=await supabase.from("animes").update(payload).eq("id",edit);
-  }else{
-   result=await supabase.from("animes").insert(payload);
-  }
+  const result=edit?await supabase.from("animes").update(payload).eq("id",edit):await supabase.from("animes").insert(payload);
   if(result.error)throw result.error;
-  await loadDatabase();
-  notify(edit?"Anime atualizado!":"Anime cadastrado!");
-  resetAnimeForm();showPage("biblioteca");
+  await loadDatabase();notify(edit?"Anime atualizado!":"Anime cadastrado!");resetAnimeForm();showPage("biblioteca");
  }catch(error){notify("Erro: "+errorMessage(error))}
  finally{setBusy(button,false)}
 });
-
 function resetAnimeForm(){
- $("animeForm").reset();$("animeEditId").value="";
- $("animeFormTitle").textContent="Cadastrar anime";
- $("saveAnimeBtn").textContent="Salvar anime";
- $("animeImagePreview").style.display="none";
- $("animeWeeklyViews").value="0";
+ $("animeForm").reset();$("animeEditId").value="";$("animeFormTitle").textContent="Cadastrar anime";$("saveAnimeBtn").textContent="Salvar anime";$("animeImagePreview").style.display="none";$("animeWeeklyViews").value="0";
 }
 function editAnime(v){
- const a=animeById(v);if(!a)return;
- showPage("animes");
- $("animeEditId").value=a.id;
- $("animeName").value=a.name||"";
- $("animeGenre").value=a.genre||"";
- $("animeDate").value=a.release_date||a.date||"";
- $("animeYear").value=a.year||"";
- $("animeStatus").value=a.status||"Em lançamento";
- $("animeDescription").value=a.description||"";
- $("animeDubbed").checked=!!a.dubbed;
- $("animeWeeklyViews").value=a.weekly_views||0;
- $("animeImageUrl").value=a.image||"";
- $("animeImageFile").value="";
+ const a=animeById(v);if(!a)return;showPage("animes");
+ $("animeEditId").value=a.id;$("animeName").value=a.name||"";$("animeGenre").value=a.genre||"";
+ $("animeDate").value=a.release_date||a.date||"";$("animeYear").value=a.year||"";
+ $("animeStatus").value=a.status||"Em lançamento";$("animeDescription").value=a.description||"";
+ $("animeDubbed").checked=!!a.dubbed;$("animeWeeklyViews").value=a.weekly_views||0;
+ $("animeImageUrl").value=a.image||"";$("animeImageFile").value="";
  if(a.image){$("animeImagePreview").src=a.image;$("animeImagePreview").style.display="block"}
- $("animeFormTitle").textContent="Editar anime";
- $("saveAnimeBtn").textContent="Atualizar anime";
+ $("animeFormTitle").textContent="Editar anime";$("saveAnimeBtn").textContent="Atualizar anime";
 }
 async function deleteAnime(v){
- const a=animeById(v);
- if(!a||!confirm("Excluir "+a.name+" e todos os seus dados?"))return;
- try{
-  const {error}=await supabase.from("animes").delete().eq("id",v);
-  if(error)throw error;
-  await loadDatabase();
-  notify("Anime excluído!");
- }catch(error){notify("Erro ao excluir: "+errorMessage(error))}
+ const a=animeById(v);if(!a||!confirm("Excluir "+a.name+" e todos os seus dados?"))return;
+ try{const {error}=await supabase.from("animes").delete().eq("id",v);if(error)throw error;await loadDatabase();notify("Anime excluído!")}
+ catch(error){notify("Erro ao excluir: "+errorMessage(error))}
 }
 
 $("seasonForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const button=e.submitter;
- setBusy(button,true,"Salvando...");
+ e.preventDefault();const button=e.submitter;setBusy(button,true,"Salvando...");
  try{
-  const edit=$("seasonEditId").value;
-  const animeId=$("seasonAnime").value;
-  const n=Number($("seasonNumber").value);
+  const edit=$("seasonEditId").value,animeId=$("seasonAnime").value,n=Number($("seasonNumber").value);
   if(!animeById(animeId))throw new Error("Selecione um anime.");
   if(!Number.isInteger(n)||n<1)throw new Error("Número de temporada inválido.");
-  const duplicate=database.seasons.some(s=>s.animeId===animeId&&Number(s.number)===n&&s.id!==edit);
-  if(duplicate)throw new Error("Essa temporada já está cadastrada.");
-  const payload={
-   anime_id:animeId,number:n,
-   name:$("seasonName").value.trim(),
-   description:$("seasonDescription").value.trim()
-  };
-  const result=edit
-   ?await supabase.from("seasons").update(payload).eq("id",edit)
-   :await supabase.from("seasons").insert(payload);
-  if(result.error)throw result.error;
-  await loadDatabase();
-  notify(edit?"Temporada atualizada!":"Temporada cadastrada!");
-  resetSeasonForm();
+  if(database.seasons.some(s=>s.animeId===animeId&&Number(s.number)===n&&s.id!==edit))throw new Error("Essa temporada já está cadastrada.");
+  const payload={anime_id:animeId,number:n,name:$("seasonName").value.trim(),description:$("seasonDescription").value.trim()};
+  const result=edit?await supabase.from("seasons").update(payload).eq("id",edit):await supabase.from("seasons").insert(payload);
+  if(result.error)throw result.error;await loadDatabase();notify(edit?"Temporada atualizada!":"Temporada cadastrada!");resetSeasonForm();
  }catch(error){notify("Erro: "+errorMessage(error))}
  finally{setBusy(button,false)}
 });
-function resetSeasonForm(){
- $("seasonForm").reset();$("seasonEditId").value="";
- $("seasonFormTitle").textContent="Cadastrar temporada";
-}
+function resetSeasonForm(){$("seasonForm").reset();$("seasonEditId").value="";$("seasonFormTitle").textContent="Cadastrar temporada"}
 function editSeason(v){
- const s=seasonById(v);if(!s)return;
- showPage("temporadas");
- $("seasonEditId").value=s.id;
- $("seasonAnime").value=s.animeId;
- $("seasonNumber").value=s.number;
- $("seasonName").value=s.name||"";
- $("seasonDescription").value=s.description||"";
- $("seasonFormTitle").textContent="Editar temporada";
+ const s=seasonById(v);if(!s)return;showPage("temporadas");$("seasonEditId").value=s.id;
+ $("seasonAnime").value=s.animeId;$("seasonNumber").value=s.number;$("seasonName").value=s.name||"";
+ $("seasonDescription").value=s.description||"";$("seasonFormTitle").textContent="Editar temporada";
 }
 async function deleteSeason(v){
  if(!confirm("Excluir temporada e seus episódios?"))return;
- try{
-  const {error}=await supabase.from("seasons").delete().eq("id",v);
-  if(error)throw error;
-  await loadDatabase();
-  notify("Temporada excluída!");
- }catch(error){notify("Erro ao excluir: "+errorMessage(error))}
+ try{const {error}=await supabase.from("seasons").delete().eq("id",v);if(error)throw error;await loadDatabase();notify("Temporada excluída!")}
+ catch(error){notify("Erro ao excluir: "+errorMessage(error))}
 }
 
 $("episodeForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const button=e.submitter;
- setBusy(button,true,"Salvando...");
+ e.preventDefault();const button=e.submitter;setBusy(button,true,"Salvando...");
  try{
-  const edit=$("episodeEditId").value,old=episodeById(edit);
-  const animeId=$("episodeAnime").value;
-  const seasonId=$("episodeSeason").value;
-  const n=Number($("episodeNumber").value);
+  const edit=$("episodeEditId").value,old=episodeById(edit),animeId=$("episodeAnime").value,seasonId=$("episodeSeason").value,n=Number($("episodeNumber").value);
   if(!animeById(animeId))throw new Error("Selecione um anime.");
   if(!seasonById(seasonId)||seasonById(seasonId).animeId!==animeId)throw new Error("Selecione uma temporada válida.");
   if(!Number.isInteger(n)||n<1)throw new Error("Número de episódio inválido.");
   if(database.episodes.some(ep=>ep.seasonId===seasonId&&Number(ep.number)===n&&ep.id!==edit))throw new Error("Esse episódio já está cadastrado.");
   const image=await getImage("episodeImageFile","episodeImageUrl",old?.image,"episodios");
-  const payload={
-   anime_id:animeId,season_id:seasonId,number:n,
-   name:$("episodeName").value.trim(),
-   description:$("episodeDescription").value.trim(),
-   image:image||null,
-   video:$("episodeVideo").value.trim()
-  };
+  const payload={anime_id:animeId,season_id:seasonId,number:n,name:$("episodeName").value.trim(),description:$("episodeDescription").value.trim(),image:image||null,video:$("episodeVideo").value.trim()};
   if(!payload.video)throw new Error("Informe o link do vídeo.");
-  const result=edit
-   ?await supabase.from("episodes").update(payload).eq("id",edit)
-   :await supabase.from("episodes").insert(payload);
-  if(result.error)throw result.error;
-  await loadDatabase();
-  notify(edit?"Episódio atualizado!":"Episódio cadastrado!");
-  resetEpisodeForm();
+  const result=edit?await supabase.from("episodes").update(payload).eq("id",edit):await supabase.from("episodes").insert(payload);
+  if(result.error)throw result.error;await loadDatabase();notify(edit?"Episódio atualizado!":"Episódio cadastrado!");resetEpisodeForm();
  }catch(error){notify("Erro: "+errorMessage(error))}
  finally{setBusy(button,false)}
 });
 function resetEpisodeForm(){
- $("episodeForm").reset();$("episodeEditId").value="";
- $("episodeFormTitle").textContent="Cadastrar episódio";
- $("episodeImagePreview").style.display="none";
- updateEpisodeSeasonOptions();
+ $("episodeForm").reset();$("episodeEditId").value="";$("episodeFormTitle").textContent="Cadastrar episódio";$("episodeImagePreview").style.display="none";updateEpisodeSeasonOptions();
 }
 function editEpisode(v){
- const ep=episodeById(v);if(!ep)return;
- showPage("episodios");
- $("episodeEditId").value=ep.id;
- $("episodeAnime").value=ep.animeId;
- updateEpisodeSeasonOptions();
- $("episodeSeason").value=ep.seasonId;
- $("episodeNumber").value=ep.number;
- $("episodeName").value=ep.name||"";
- $("episodeDescription").value=ep.description||"";
- $("episodeVideo").value=ep.video||"";
- $("episodeImageUrl").value=ep.image||"";
- $("episodeImageFile").value="";
+ const ep=episodeById(v);if(!ep)return;showPage("episodios");$("episodeEditId").value=ep.id;
+ $("episodeAnime").value=ep.animeId;updateEpisodeSeasonOptions();$("episodeSeason").value=ep.seasonId;
+ $("episodeNumber").value=ep.number;$("episodeName").value=ep.name||"";$("episodeDescription").value=ep.description||"";
+ $("episodeVideo").value=ep.video||"";$("episodeImageUrl").value=ep.image||"";$("episodeImageFile").value="";
  if(ep.image){$("episodeImagePreview").src=ep.image;$("episodeImagePreview").style.display="block"}
  $("episodeFormTitle").textContent="Editar episódio";
 }
 async function deleteEpisode(v){
  if(!confirm("Excluir este episódio?"))return;
- try{
-  const {error}=await supabase.from("episodes").delete().eq("id",v);
-  if(error)throw error;
-  await loadDatabase();
-  notify("Episódio excluído!");
- }catch(error){notify("Erro ao excluir: "+errorMessage(error))}
+ try{const {error}=await supabase.from("episodes").delete().eq("id",v);if(error)throw error;await loadDatabase();notify("Episódio excluído!")}
+ catch(error){notify("Erro ao excluir: "+errorMessage(error))}
 }
 
-function empty(title,desc){
- return `<div class="empty"><strong>${esc(title)}</strong>${esc(desc)}</div>`;
-}
+function empty(title,desc){return `<div class="empty"><strong>${esc(title)}</strong>${esc(desc)}</div>`}
 function animeRow(a){
- const seasons=database.seasons.filter(s=>s.animeId===a.id).length;
- const episodes=database.episodes.filter(e=>e.animeId===a.id).length;
- return `<div class="anime-row">
- <img src="${esc(a.image||"")}" alt="" onerror="this.style.visibility='hidden'">
- <div class="anime-info">
- <strong>${esc(a.name)}</strong>
- <small>${esc(a.genre||"Sem gênero")} · ${esc(a.year||"Ano não informado")}</small><br>
- <span class="tag">${esc(a.status||"Sem status")}</span>
- <span class="tag">${seasons} temporadas</span>
- <span class="tag">${episodes} episódios</span>
- ${a.dubbed?'<span class="tag">Dublado</span>':""}
- <span class="tag">${Number(a.weekly_views||0)} views semanais</span>
- </div>
- <div class="row-actions">
- <button class="btn btn-secondary btn-small" onclick="previewAnime('${a.id}')">Visualizar</button>
- <button class="btn btn-secondary btn-small" onclick="editAnime('${a.id}')">Editar</button>
- <button class="btn btn-danger btn-small" onclick="deleteAnime('${a.id}')">Excluir</button>
- </div></div>`;
+ const seasons=database.seasons.filter(s=>s.animeId===a.id).length,episodes=database.episodes.filter(e=>e.animeId===a.id).length;
+ return `<div class="anime-row"><img src="${esc(a.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div class="anime-info"><strong>${esc(a.name)}</strong><small>${esc(a.genre||"Sem gênero")} · ${esc(a.year||"Ano não informado")}</small><br><span class="tag">${esc(a.status||"Sem status")}</span><span class="tag">${seasons} temporadas</span><span class="tag">${episodes} episódios</span>${a.dubbed?'<span class="tag">Dublado</span>':""}<span class="tag">${Number(a.weekly_views||0)} views semanais</span></div><div class="row-actions"><button class="btn btn-secondary btn-small" onclick="previewAnime('${a.id}')">Visualizar</button><button class="btn btn-secondary btn-small" onclick="editAnime('${a.id}')">Editar</button><button class="btn btn-danger btn-small" onclick="deleteAnime('${a.id}')">Excluir</button></div></div>`;
 }
 function renderRecent(){
  const items=[...database.animes].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,5);
@@ -756,12 +575,10 @@ function renderLibrary(){
  $("libraryList").innerHTML=items.length?items.map(animeRow).join(""):empty("Nenhum anime encontrado","Cadastre um anime ou pesquise outro nome.");
 }
 $("librarySearch").addEventListener("input",renderLibrary);
-
 function renderSeasons(){
  const items=[...database.seasons].sort((a,b)=>(animeById(a.animeId)?.name||"").localeCompare(animeById(b.animeId)?.name||"")||a.number-b.number);
  $("seasonList").innerHTML=items.length?items.map(s=>{
-  const a=animeById(s.animeId);
-  const count=database.episodes.filter(ep=>ep.seasonId===s.id).length;
+  const a=animeById(s.animeId),count=database.episodes.filter(ep=>ep.seasonId===s.id).length;
   return `<div class="episode-row"><div><strong>${esc(a?.name||"Anime")} — Temporada ${s.number}</strong><small>${esc(s.name||"Sem nome")} · ${count} episódios</small></div><div class="row-actions"><button class="btn btn-secondary btn-small" onclick="editSeason('${s.id}')">Editar</button><button class="btn btn-danger btn-small" onclick="deleteSeason('${s.id}')">Excluir</button></div></div>`;
  }).join(""):empty("Nenhuma temporada cadastrada","Adicione uma temporada para começar.");
 }
@@ -775,29 +592,14 @@ function renderEpisodes(){
 function previewAnime(v){
  const a=animeById(v);if(!a)return;
  const seasons=database.seasons.filter(s=>s.animeId===v).sort((x,y)=>x.number-y.number);
- $("previewContent").innerHTML=`<div class="preview-card">
- <img src="${esc(a.image||"")}" alt="" onerror="this.style.visibility='hidden'">
- <div class="preview-details">
- <h2>${esc(a.name)}</h2>
- <span class="tag">${esc(a.status||"")}</span>
- <span class="tag">${esc(a.genre||"Sem gênero")}</span>
- <span class="tag">${esc(a.year||"")}</span>
- ${a.dubbed?'<span class="tag">Dublado</span>':""}
- <span class="tag">${Number(a.weekly_views||0)} visualizações semanais</span>
- <p>${esc(a.description||"Sem descrição cadastrada.")}</p>
- <small style="color:#777">Lançamento: ${esc(a.release_date||"Não informado")}</small>
- </div></div>
- <div class="separator"></div>
- <h3 style="font-size:14px;margin-bottom:15px">Temporadas e episódios</h3>
- ${seasons.length?seasons.map(s=>{
+ $("previewContent").innerHTML=`<div class="preview-card"><img src="${esc(a.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div class="preview-details"><h2>${esc(a.name)}</h2><span class="tag">${esc(a.status||"")}</span><span class="tag">${esc(a.genre||"Sem gênero")}</span><span class="tag">${esc(a.year||"")}</span>${a.dubbed?'<span class="tag">Dublado</span>':""}<span class="tag">${Number(a.weekly_views||0)} visualizações semanais</span><p>${esc(a.description||"Sem descrição cadastrada.")}</p><small style="color:#777">Lançamento: ${esc(a.release_date||"Não informado")}</small></div></div><div class="separator"></div><h3 style="font-size:14px;margin-bottom:15px">Temporadas e episódios</h3>${seasons.length?seasons.map(s=>{
   const eps=database.episodes.filter(ep=>ep.seasonId===s.id).sort((x,y)=>x.number-y.number);
   return `<div style="margin-bottom:18px"><strong>Temporada ${s.number} ${s.name?"— "+esc(s.name):""}</strong><p style="font-size:11px;color:#888;margin:7px 0">${esc(s.description||"")}</p>${eps.length?eps.map(ep=>`<div class="episode-row"><div><strong>EP ${ep.number} ${esc(ep.name||"")}</strong><small>${esc(ep.description||"Sem descrição")}</small></div><button class="btn btn-secondary btn-small" onclick="openVideo('${ep.id}')">Abrir vídeo</button></div>`).join(""):empty("Sem episódios","Adicione episódios a esta temporada.")}</div>`;
  }).join(""):empty("Nenhuma temporada","Este anime ainda não possui temporadas.")}`;
  showPage("preview");
 }
 function openVideo(v){
- const ep=episodeById(v);
- if(!ep?.video)return notify("Este episódio não possui link.");
+ const ep=episodeById(v);if(!ep?.video)return notify("Este episódio não possui link.");
  window.open(ep.video,"_blank","noopener,noreferrer");
 }
 
