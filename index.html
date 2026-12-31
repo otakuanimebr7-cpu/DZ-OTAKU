@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -358,7 +359,7 @@ footer strong{color:var(--red)}
     <p class="empty" id="empty-recent">Nenhum anime cadastrado.</p>
   </section>
 
-  <p class="loading-message" id="loadingMessage">Carregando animes...</p>
+  <p class="loading-message" id="loadingMessage">Conectando ao Supabase...</p>
 </main>
 
 <footer>
@@ -451,11 +452,16 @@ footer strong{color:var(--red)}
 "use strict";
 
 // ======================================
-// SUPABASE
+// SUPABASE - CONEXÃO ATUALIZADA
 // ======================================
 
 const SUPABASE_URL = "https://vnxyjmbgixpmlysmudmg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Y6jJJMJOTALXwqcnuK3wgg_giBWl-If";
+
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZueHlqbWJnaXhwbWx5c211ZG1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2ODYyODEsImV4cCI6MjExNDI2MjI4MX0.0bqAtQHyA2097WDfvuP6SNPSwU19JPwIsdQ8MSEMp-Y";
+
+if(!window.supabase){
+  throw new Error("A biblioteca do Supabase não foi carregada.");
+}
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -514,9 +520,17 @@ async function loadAnimes(){
         supabaseClient.rpc("dz_get_anime_rankings")
       ]);
 
-    if(animeResult.error) throw new Error("Erro ao carregar animes: " + animeResult.error.message);
-    if(seasonResult.error) throw new Error("Erro ao carregar temporadas: " + seasonResult.error.message);
-    if(episodeResult.error) throw new Error("Erro ao carregar episódios: " + episodeResult.error.message);
+    if(animeResult.error){
+      throw new Error("Erro ao carregar animes: " + animeResult.error.message);
+    }
+
+    if(seasonResult.error){
+      throw new Error("Erro ao carregar temporadas: " + seasonResult.error.message);
+    }
+
+    if(episodeResult.error){
+      throw new Error("Erro ao carregar episódios: " + episodeResult.error.message);
+    }
 
     animes = (animeResult.data || []).map(anime=>({
       ...anime,
@@ -534,7 +548,6 @@ async function loadAnimes(){
     if(rankingResult.error){
       console.error("Erro no ranking automático:",rankingResult.error);
       rankings = {};
-      loading.textContent = "Animes carregados, mas o ranking precisa ser configurado no Supabase.";
     }else{
       rankings = {};
 
@@ -549,12 +562,17 @@ async function loadAnimes(){
 
     renderAll();
 
-    if(!rankingResult.error){
-      loading.style.display = "none";
+    loading.style.display = "none";
+
+    if(rankingResult.error){
+      console.warn("Os animes foram carregados, mas o ranking ainda precisa ser configurado.");
     }
+
+    console.log("DZ OTAKU conectado. Animes carregados:",animes.length);
 
   }catch(error){
     console.error("Erro ao carregar o DZ OTAKU:",error);
+
     loading.style.display = "block";
     loading.textContent = error.message || "Não foi possível carregar os animes. Verifique o Supabase.";
   }
@@ -570,6 +588,29 @@ function getViews(anime,period){
 
 function formatViews(value){
   return Number(value).toLocaleString("pt-BR") + " visualizações";
+}
+
+// ======================================
+// GÊNEROS
+// ======================================
+
+function getAnimeGenres(genre){
+  if(Array.isArray(genre)){
+    return genre.map(item=>String(item).trim().toLowerCase());
+  }
+
+  return String(genre || "")
+    .split(/[,;|]/)
+    .map(item=>item.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function animeHasGenre(anime,genre){
+  if(genre === "Todos") return true;
+
+  return getAnimeGenres(anime.genre).includes(
+    String(genre).trim().toLowerCase()
+  );
 }
 
 // ======================================
@@ -593,6 +634,7 @@ function createCard(anime,options={}){
 
     img.onerror = function(){
       this.remove();
+
       const fallback = document.createElement("div");
       fallback.className = "poster-art";
       fallback.textContent = "🎬";
@@ -642,8 +684,10 @@ function createCard(anime,options={}){
   if(options.progress){
     const progress = document.createElement("div");
     progress.className = "progress";
+
     const bar = document.createElement("span");
     bar.style.width = "100%";
+
     progress.appendChild(bar);
     info.appendChild(progress);
   }
@@ -748,15 +792,25 @@ function filterAnime(){
 
     cards.forEach(card=>{
       const matchesName = card.dataset.name.includes(search);
-      const matchesGenre = activeGenre==="Todos" || card.dataset.genre===activeGenre;
+
+      const anime = animes.find(item=>
+        item.name.toLowerCase() === card.dataset.name
+      );
+
+      const matchesGenre = anime
+        ? animeHasGenre(anime,activeGenre)
+        : activeGenre === "Todos";
+
       const show = matchesName && matchesGenre;
 
       card.style.display = show ? "" : "none";
+
       if(show) visible++;
     });
 
     const empty = $("empty-" + id);
-    if(empty && cards.length){
+
+    if(empty){
       empty.style.display = visible ? "none" : "block";
     }
   });
@@ -1032,8 +1086,6 @@ async function playEpisode(episode,season){
 
   saveProgress(currentAnime.id,season.id,episode.id);
 
-  // No YouTube e em players incorporados, registramos a abertura
-  // do player porque não recebemos o evento de reprodução real.
   if(youtubeUrl){
     await registerView(episode);
   }
