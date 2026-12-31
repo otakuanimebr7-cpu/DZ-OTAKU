@@ -101,6 +101,7 @@ main{width:90%;margin:auto}
   background:linear-gradient(145deg,#501019,#161616 75%);
   border:1px solid #292929;transition:.2s
 }
+.poster img{width:100%;height:100%;object-fit:cover}
 .poster-art{font-size:58px;filter:drop-shadow(0 5px 12px #000);transition:.25s}
 .anime-card:hover .poster{border-color:var(--red);transform:translateY(-3px)}
 .anime-card:hover .poster-art{transform:scale(1.08)}
@@ -117,6 +118,7 @@ main{width:90%;margin:auto}
 .genre{flex:0 0 auto;background:#1b1b1b;border:1px solid #303030;color:#ccc;padding:9px 14px;border-radius:20px;font-size:11px}
 .genre.active,.genre:hover{background:var(--red);border-color:var(--red);color:white}
 .empty{color:#888;font-size:13px;padding:20px 0;display:none}
+.loading-message{color:#888;font-size:12px;padding:20px 0}
 footer{margin-top:45px;border-top:1px solid #222;padding:25px 5%;text-align:center;color:#777;font-size:11px}
 footer strong{color:var(--red)}
 
@@ -129,12 +131,33 @@ footer strong{color:var(--red)}
   background:#171717;border:1px solid #333;width:100%;max-width:440px;
   border-radius:12px;overflow:hidden;position:relative;max-height:90vh;overflow-y:auto
 }
-.modal-poster{height:190px;background:linear-gradient(135deg,#8a101b,#171717);display:flex;justify-content:center;align-items:center;font-size:75px}
+.modal-poster{height:190px;background:linear-gradient(135deg,#8a101b,#171717);display:flex;justify-content:center;align-items:center;font-size:75px;overflow:hidden}
+.modal-poster img{width:100%;height:100%;object-fit:cover}
 .modal-body{padding:20px}
 .modal-body h2{margin-bottom:9px;font-size:21px}
 .modal-body p{color:#aaa;font-size:13px;line-height:1.6;margin-bottom:15px}
-.modal-close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);color:white;width:30px;height:30px;border-radius:50%;font-size:19px;z-index:2}
+.modal-close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);color:white;width:30px;height:30px;border-radius:50%;font-size:19px;z-index:5}
 .modal-watch{background:var(--red);color:white;padding:11px 17px;border-radius:6px;font-size:12px;font-weight:bold}
+.episode-area{margin-top:20px}
+.episode-area h3{font-size:14px;margin-bottom:12px}
+.season-select{
+  width:100%;background:#101010;color:white;border:1px solid #333;
+  padding:11px;border-radius:6px;margin-bottom:12px;font-size:12px
+}
+.episode-list{display:flex;flex-direction:column;gap:7px}
+.episode-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;background:#222;color:white;border:1px solid #333;
+  padding:12px;border-radius:7px;text-align:left;font-size:12px
+}
+.episode-item:hover{background:#301014;border-color:var(--red)}
+.episode-item small{color:#999;font-size:10px}
+.player-area{margin-top:17px;display:none}
+.player-area.show{display:block}
+.player-area h3{font-size:14px;margin-bottom:10px}
+.video-container{width:100%;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
+.video-container video,.video-container iframe{width:100%;height:100%;border:0;background:#000}
+.player-back{background:#292929;color:white;padding:9px 12px;border-radius:6px;font-size:11px;margin-top:10px}
 
 .form-content{padding:23px}
 .form-content h2{font-size:20px;margin-bottom:7px}
@@ -299,6 +322,8 @@ footer strong{color:var(--red)}
     <div class="carousel" id="recent"></div>
     <p class="empty" id="empty-recent">Nenhum anime encontrado.</p>
   </section>
+
+  <p class="loading-message" id="loadingMessage">Carregando animes...</p>
 </main>
 
 <footer>
@@ -315,7 +340,20 @@ footer strong{color:var(--red)}
       <h2 id="modalTitle">Nome do anime</h2>
       <p id="modalDescription"></p>
       <p id="modalDetails"></p>
-      <button class="modal-watch" onclick="watchAnime()">▶ Assistir agora</button>
+
+      <button class="modal-watch" id="watchButton" onclick="watchAnime()">▶ Assistir agora</button>
+
+      <div class="episode-area" id="episodeArea" style="display:none">
+        <h3>Temporadas e episódios</h3>
+        <select class="season-select" id="seasonSelect" onchange="renderEpisodes()"></select>
+        <div class="episode-list" id="episodeList"></div>
+      </div>
+
+      <div class="player-area" id="playerArea">
+        <h3 id="playerTitle">Assistindo episódio</h3>
+        <div class="video-container" id="videoContainer"></div>
+        <button class="player-back" onclick="backToEpisodes()">← Voltar aos episódios</button>
+      </div>
     </div>
   </div>
 </div>
@@ -378,218 +416,760 @@ footer strong{color:var(--red)}
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const animes = [
-{id:1,name:"Solo Leveling",genre:"Ação",year:"2024",episodes:"12 episódios",rating:"9.8",emoji:"⚔️",color:"linear-gradient(145deg,#142b55,#090909)",description:"Um caçador considerado fraco recebe uma oportunidade misteriosa de evoluir e se tornar cada vez mais poderoso.",weekly:1,views:"125 mil",dubbed:true,recent:false},
-{id:2,name:"Demon Slayer",genre:"Ação",year:"2019",episodes:"Temporadas disponíveis",rating:"9.7",emoji:"🔥",color:"linear-gradient(145deg,#8b261b,#170909)",description:"Um jovem embarca em uma jornada para proteger sua família e enfrentar demônios.",weekly:2,views:"110 mil",dubbed:true,recent:false},
-{id:3,name:"Jujutsu Kaisen",genre:"Ação",year:"2020",episodes:"Temporadas disponíveis",rating:"9.6",emoji:"👹",color:"linear-gradient(145deg,#42215f,#100b16)",description:"Um estudante entra em um mundo de maldições e batalhas sobrenaturais.",weekly:3,views:"98 mil",dubbed:true,recent:false},
-{id:4,name:"One Piece",genre:"Aventura",year:"1999",episodes:"Em lançamento",rating:"9.9",emoji:"🏴‍☠️",color:"linear-gradient(145deg,#14517c,#07101b)",description:"Luffy e seus amigos partem em busca do maior tesouro do mundo.",weekly:4,views:"90 mil",dubbed:true,recent:false},
-{id:5,name:"Attack on Titan",genre:"Drama",year:"2013",episodes:"Finalizado",rating:"9.8",emoji:"🗡️",color:"linear-gradient(145deg,#49503a,#11130d)",description:"A humanidade luta para sobreviver diante de criaturas gigantes que ameaçam sua existência.",weekly:5,views:"82 mil",dubbed:true,recent:false},
-{id:6,name:"Naruto",genre:"Aventura",year:"2002",episodes:"Finalizado",rating:"9.5",emoji:"🍥",color:"linear-gradient(145deg,#b45c13,#241008)",description:"Um jovem ninja sonha em se tornar o líder de sua vila.",weekly:6,views:"75 mil",dubbed:true,recent:false},
-{id:7,name:"Chainsaw Man",genre:"Ação",year:"2022",episodes:"12 episódios",rating:"9.2",emoji:"🪚",color:"linear-gradient(145deg,#9d261d,#180807)",description:"Um jovem enfrenta demônios em um mundo perigoso e imprevisível.",weekly:7,views:"68 mil",dubbed:false,recent:true},
-{id:8,name:"Spy x Family",genre:"Comédia",year:"2022",episodes:"Temporadas disponíveis",rating:"9.3",emoji:"🕵️",color:"linear-gradient(145deg,#39705c,#101c17)",description:"Uma família nada comum tenta manter seus segredos enquanto vive grandes aventuras.",weekly:8,views:"61 mil",dubbed:true,recent:false},
-{id:9,name:"Blue Lock",genre:"Drama",year:"2022",episodes:"Temporadas disponíveis",rating:"9.1",emoji:"⚽",color:"linear-gradient(145deg,#164d92,#090f20)",description:"Jogadores disputam uma competição intensa para se tornar o maior atacante.",weekly:9,views:"55 mil",dubbed:false,recent:true},
-{id:10,name:"Frieren",genre:"Fantasia",year:"2023",episodes:"28 episódios",rating:"9.7",emoji:"✨",color:"linear-gradient(145deg,#477d80,#10191b)",description:"Uma elfa parte em uma jornada para compreender melhor o tempo e as relações humanas.",weekly:10,views:"49 mil",dubbed:false,recent:true},
-{id:11,name:"Dragon Ball",genre:"Ação",year:"1986",episodes:"Várias temporadas",rating:"9.6",emoji:"🐉",color:"linear-gradient(145deg,#b76a16,#251308)",description:"Acompanhe as aventuras de Goku e seus amigos em batalhas extraordinárias.",weekly:0,views:"40 mil",dubbed:true,recent:false},
-{id:12,name:"Haikyuu",genre:"Drama",year:"2014",episodes:"Temporadas disponíveis",rating:"9.4",emoji:"🏐",color:"linear-gradient(145deg,#bd5b17,#241207)",description:"Um jovem apaixonado por vôlei busca alcançar seus sonhos.",weekly:0,views:"35 mil",dubbed:false,recent:true},
-{id:13,name:"My Hero Academia",genre:"Ação",year:"2016",episodes:"Temporadas disponíveis",rating:"9.3",emoji:"💥",color:"linear-gradient(145deg,#397344,#101b13)",description:"Em um mundo de superpoderes, um garoto luta para realizar seu sonho de ser herói.",weekly:0,views:"31 mil",dubbed:true,recent:false},
-{id:14,name:"The Apothecary Diaries",genre:"Drama",year:"2023",episodes:"Temporadas disponíveis",rating:"9.4",emoji:"🌸",color:"linear-gradient(145deg,#87515c,#211017)",description:"Uma jovem farmacêutica resolve mistérios dentro do palácio imperial.",weekly:0,views:"28 mil",dubbed:false,recent:true}
-];
+// ======================================
+// CONFIGURAÇÃO DO SUPABASE
+// ======================================
 
-const progressData=[
-{id:1,episode:"Episódio 08",progress:68},
-{id:3,episode:"Episódio 05",progress:42},
-{id:8,episode:"Episódio 10",progress:85},
-{id:4,episode:"Episódio 21",progress:31}
-];
+const SUPABASE_URL = "https://vnxyjmbgixpmlysmudmg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Y6jJJMJOTALXwqcnuK3wgg_giBWl-If";
 
-let currentAnime=null;
-let activeGenre="Todos";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// ======================================
+// DADOS DO SITE
+// ======================================
+
+let animes = [];
+let seasons = [];
+let episodes = [];
+
+let currentAnime = null;
+let activeGenre = "Todos";
+let currentSeasons = [];
+let currentEpisodes = [];
+
+const progressKey = "dz_otaku_progress";
+
+// ======================================
+// CARREGAR DADOS DO SUPABASE
+// ======================================
+
+async function loadAnimes(){
+
+  const loading = document.getElementById("loadingMessage");
+  loading.style.display = "block";
+  loading.textContent = "Carregando animes...";
+
+  try{
+
+    const {data:animeData,error:animeError} = await supabaseClient
+      .from("animes")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(animeError) throw animeError;
+
+    const {data:seasonData,error:seasonError} = await supabaseClient
+      .from("seasons")
+      .select("*")
+      .order("number",{ascending:true});
+
+    if(seasonError) throw seasonError;
+
+    const {data:episodeData,error:episodeError} = await supabaseClient
+      .from("episodes")
+      .select("*")
+      .order("number",{ascending:true});
+
+    if(episodeError) throw episodeError;
+
+    animes = (animeData || []).map(anime => ({
+      ...anime,
+      id:anime.id,
+      name:anime.name || "Anime sem nome",
+      genre:anime.genre || "Outros",
+      year:anime.year || "",
+      description:anime.description || "Nenhuma descrição cadastrada.",
+      image:anime.image || "",
+      dubbed:anime.dubbed === true,
+      weekly_views:Number(anime.weekly_views || 0),
+      emoji:"🎬"
+    }));
+
+    seasons = seasonData || [];
+    episodes = episodeData || [];
+
+    renderAll();
+
+    loading.style.display = "none";
+
+  }catch(error){
+
+    console.error("Erro ao carregar dados:",error);
+
+    loading.style.display = "block";
+    loading.textContent = "Não foi possível carregar os animes. Verifique a conexão com o Supabase.";
+
+  }
+}
+
+// ======================================
+// CRIAR CARD
+// ======================================
 
 function createCard(anime,options={}){
-  const card=document.createElement("article");
-  card.className="anime-card";
-  card.dataset.name=anime.name.toLowerCase();
-  card.dataset.genre=anime.genre;
 
-  let extra="";
-  if(options.rank)extra+=`<div class="rank-number">${options.rank}</div>`;
-  if(options.dubbed)extra+=`<span class="card-tag">DUBLADO</span>`;
-  else if(options.recent)extra+=`<span class="card-tag">NOVO</span>`;
+  const card = document.createElement("article");
+  card.className = "anime-card";
 
-  let progress="";
-  if(options.progress){
-    progress=`<div class="progress"><span style="width:${options.progress.progress}%"></span></div>`;
+  card.dataset.name = anime.name.toLowerCase();
+  card.dataset.genre = anime.genre;
+
+  const poster = document.createElement("div");
+  poster.className = "poster";
+
+  if(anime.image){
+
+    const img = document.createElement("img");
+    img.src = anime.image;
+    img.alt = anime.name;
+    img.loading = "lazy";
+
+    img.onerror = function(){
+      this.remove();
+      const fallback = document.createElement("div");
+      fallback.className = "poster-art";
+      fallback.textContent = "🎬";
+      poster.prepend(fallback);
+    };
+
+    poster.appendChild(img);
+
+  }else{
+
+    const art = document.createElement("div");
+    art.className = "poster-art";
+    art.textContent = "🎬";
+    poster.appendChild(art);
+
   }
 
-  card.innerHTML=`
-    <div class="poster" style="background:${anime.color}">
-      <div class="poster-art">${anime.emoji}</div>
-      ${extra}
-      <span class="card-rating">★ ${anime.rating}</span>
-    </div>
-    <div class="card-info">
-      <h3>${anime.name}</h3>
-      <p>${options.progress?options.progress.episode:anime.genre+" • "+anime.year}</p>
-      ${progress}
-    </div>`;
+  if(options.rank){
+
+    const rank = document.createElement("div");
+    rank.className = "rank-number";
+    rank.textContent = options.rank;
+    poster.appendChild(rank);
+
+  }
+
+  if(options.dubbed){
+
+    const tag = document.createElement("span");
+    tag.className = "card-tag";
+    tag.textContent = "DUBLADO";
+    poster.appendChild(tag);
+
+  }else if(options.recent){
+
+    const tag = document.createElement("span");
+    tag.className = "card-tag";
+    tag.textContent = "NOVO";
+    poster.appendChild(tag);
+
+  }
+
+  const info = document.createElement("div");
+  info.className = "card-info";
+
+  const title = document.createElement("h3");
+  title.textContent = anime.name;
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = anime.genre + (anime.year ? " • " + anime.year : "");
+
+  info.appendChild(title);
+  info.appendChild(subtitle);
+
+  if(options.progress){
+
+    const progress = document.createElement("div");
+    progress.className = "progress";
+
+    const bar = document.createElement("span");
+    bar.style.width = "100%";
+
+    progress.appendChild(bar);
+    info.appendChild(progress);
+
+  }
+
+  card.appendChild(poster);
+  card.appendChild(info);
 
   card.addEventListener("click",()=>openModal(anime));
+
   return card;
 }
 
+// ======================================
+// RENDERIZAR SEÇÕES
+// ======================================
+
 function renderSection(id,list,options={}){
-  const container=document.getElementById(id);
-  const empty=document.getElementById("empty-"+id);
-  container.innerHTML="";
+
+  const container = document.getElementById(id);
+  const empty = document.getElementById("empty-"+id);
+
+  container.innerHTML = "";
 
   list.forEach(anime=>{
-    const progress=options.progressData?options.progressData.find(item=>item.id===anime.id):null;
+
+    const progress = options.progressData
+      ? options.progressData.find(item=>item.animeId===anime.id)
+      : null;
+
     container.appendChild(createCard(anime,{
-      rank:options.ranking?anime.weekly:null,
+      rank:options.ranking ? options.ranking.indexOf(anime)+1 : null,
       dubbed:options.dubbed,
       recent:options.recent,
       progress
     }));
+
   });
 
-  if(empty)empty.style.display=list.length?"none":"block";
+  if(empty){
+    empty.style.display = list.length ? "none" : "block";
+  }
+
+}
+
+function getContinueAnimes(){
+
+  let saved = [];
+
+  try{
+    saved = JSON.parse(localStorage.getItem(progressKey) || "[]");
+  }catch(error){
+    saved = [];
+  }
+
+  return saved
+    .map(item=>({
+      ...item,
+      anime:animes.find(anime=>anime.id===item.animeId)
+    }))
+    .filter(item=>item.anime);
+
 }
 
 function renderAll(){
-  renderSection("popular",animes.slice(0,10));
-  renderSection("weekly",animes.filter(a=>a.weekly>0).sort((a,b)=>a.weekly-b.weekly),{ranking:true});
-  renderSection("dubbed",animes.filter(a=>a.dubbed),{dubbed:true});
-  renderSection("continue",progressData.map(p=>animes.find(a=>a.id===p.id)).filter(Boolean),{progressData});
-  renderSection("recent",animes.filter(a=>a.recent),{recent:true});
+
+  const popular = [...animes]
+    .sort((a,b)=>b.weekly_views-a.weekly_views)
+    .slice(0,12);
+
+  const weekly = [...animes]
+    .filter(anime=>anime.weekly_views>0)
+    .sort((a,b)=>b.weekly_views-a.weekly_views)
+    .slice(0,12);
+
+  const dubbed = animes.filter(anime=>anime.dubbed);
+
+  const recent = [...animes]
+    .sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0))
+    .slice(0,12);
+
+  const continueItems = getContinueAnimes();
+
+  renderSection("popular",popular);
+  renderSection("weekly",weekly,{ranking:weekly});
+  renderSection("dubbed",dubbed,{dubbed:true});
+  renderSection(
+    "continue",
+    continueItems.map(item=>item.anime),
+    {progressData:continueItems}
+  );
+  renderSection("recent",recent,{recent:true});
+
+  filterAnime();
+
 }
 
+// ======================================
+// CARROSSEIS E FILTROS
+// ======================================
+
 function moveCarousel(id,direction){
-  document.getElementById(id).scrollBy({left:direction*450,behavior:"smooth"});
+
+  document.getElementById(id).scrollBy({
+    left:direction*450,
+    behavior:"smooth"
+  });
+
 }
 
 function filterAnime(){
-  const search=document.getElementById("search").value.toLowerCase().trim();
+
+  const search = document.getElementById("search").value.toLowerCase().trim();
+
   ["popular","weekly","dubbed","continue","recent"].forEach(id=>{
-    const container=document.getElementById(id);
-    const cards=container.querySelectorAll(".anime-card");
-    let visible=0;
+
+    const container = document.getElementById(id);
+    const cards = container.querySelectorAll(".anime-card");
+    let visible = 0;
 
     cards.forEach(card=>{
-      const matchesName=card.dataset.name.includes(search);
-      const matchesGenre=activeGenre==="Todos"||card.dataset.genre===activeGenre;
-      const show=matchesName&&matchesGenre;
-      card.style.display=show?"":"none";
-      if(show)visible++;
+
+      const matchesName = card.dataset.name.includes(search);
+      const matchesGenre = activeGenre==="Todos" || card.dataset.genre===activeGenre;
+
+      const show = matchesName && matchesGenre;
+
+      card.style.display = show ? "" : "none";
+
+      if(show) visible++;
+
     });
 
-    const empty=document.getElementById("empty-"+id);
-    if(empty)empty.style.display=visible?"none":"block";
+    const empty = document.getElementById("empty-"+id);
+
+    if(empty){
+      empty.style.display = visible ? "none" : "block";
+    }
+
   });
+
 }
 
 function setGenre(genre,button){
-  activeGenre=genre;
-  document.querySelectorAll(".genre").forEach(item=>item.classList.remove("active"));
+
+  activeGenre = genre;
+
+  document.querySelectorAll(".genre").forEach(item=>{
+    item.classList.remove("active");
+  });
+
   button.classList.add("active");
+
   filterAnime();
+
 }
 
+// ======================================
+// MODAL DO ANIME
+// ======================================
+
 function openModal(anime){
-  currentAnime=anime;
-  document.getElementById("modalTitle").textContent=anime.name;
-  document.getElementById("modalDescription").textContent=anime.description;
-  document.getElementById("modalDetails").textContent=anime.genre+" • "+anime.year+" • "+anime.episodes+(anime.dubbed?" • Dublado":"");
-  const poster=document.getElementById("modalPoster");
-  poster.textContent=anime.emoji;
-  poster.style.background=anime.color;
+
+  currentAnime = anime;
+
+  document.getElementById("modalTitle").textContent = anime.name;
+  document.getElementById("modalDescription").textContent = anime.description;
+
+  const animeSeasons = seasons.filter(season=>season.anime_id===anime.id);
+
+  const animeEpisodes = episodes.filter(episode=>episode.anime_id===anime.id);
+
+  document.getElementById("modalDetails").textContent =
+    anime.genre +
+    (anime.year ? " • " + anime.year : "") +
+    " • " + animeSeasons.length + " temporada(s)" +
+    (anime.dubbed ? " • Dublado" : "");
+
+  const poster = document.getElementById("modalPoster");
+  poster.innerHTML = "";
+
+  if(anime.image){
+
+    const img = document.createElement("img");
+    img.src = anime.image;
+    img.alt = anime.name;
+    poster.appendChild(img);
+
+  }else{
+
+    poster.textContent = "🎬";
+
+  }
+
+  document.getElementById("episodeArea").style.display = "none";
+  document.getElementById("playerArea").classList.remove("show");
+  document.getElementById("videoContainer").innerHTML = "";
+  document.getElementById("watchButton").style.display = "inline-block";
+
   document.getElementById("modal").classList.add("show");
-  document.body.style.overflow="hidden";
+  document.body.style.overflow = "hidden";
+
 }
 
 function closeModal(){
+
   document.getElementById("modal").classList.remove("show");
+
+  document.getElementById("videoContainer").innerHTML = "";
+  document.getElementById("playerArea").classList.remove("show");
+
   restoreScroll();
+
 }
 
 function closeOutside(event){
-  if(event.target.id==="modal")closeModal();
+
+  if(event.target.id==="modal"){
+    closeModal();
+  }
+
 }
+
+// ======================================
+// TEMPORADAS E EPISÓDIOS
+// ======================================
 
 function watchAnime(){
-  if(!currentAnime)return;
-  alert("Você selecionou: "+currentAnime.name+". O player será conectado quando adicionarmos os episódios e os vídeos.");
+
+  if(!currentAnime) return;
+
+  currentSeasons = seasons
+    .filter(season=>season.anime_id===currentAnime.id)
+    .sort((a,b)=>Number(a.number)-Number(b.number));
+
+  currentEpisodes = episodes
+    .filter(episode=>episode.anime_id===currentAnime.id);
+
+  if(!currentSeasons.length){
+
+    alert("Este anime ainda não possui temporadas cadastradas.");
+
+    return;
+
+  }
+
+  const select = document.getElementById("seasonSelect");
+
+  select.innerHTML = "";
+
+  currentSeasons.forEach(season=>{
+
+    const option = document.createElement("option");
+
+    option.value = season.id;
+
+    option.textContent =
+      season.name || "Temporada " + season.number;
+
+    select.appendChild(option);
+
+  });
+
+  document.getElementById("watchButton").style.display = "none";
+  document.getElementById("episodeArea").style.display = "block";
+
+  renderEpisodes();
+
 }
 
+function renderEpisodes(){
+
+  const seasonId = document.getElementById("seasonSelect").value;
+
+  const list = document.getElementById("episodeList");
+
+  list.innerHTML = "";
+
+  const selectedSeason = currentSeasons.find(
+    season=>season.id===seasonId
+  );
+
+  const seasonEpisodes = currentEpisodes
+    .filter(episode=>episode.season_id===seasonId)
+    .sort((a,b)=>Number(a.number)-Number(b.number));
+
+  if(!seasonEpisodes.length){
+
+    const message = document.createElement("p");
+    message.className = "empty";
+    message.style.display = "block";
+    message.textContent = "Nenhum episódio cadastrado nesta temporada.";
+
+    list.appendChild(message);
+
+    return;
+
+  }
+
+  seasonEpisodes.forEach(episode=>{
+
+    const button = document.createElement("button");
+    button.className = "episode-item";
+
+    const name = document.createElement("span");
+
+    name.textContent =
+      "▶ Episódio " + episode.number +
+      (episode.name ? " - " + episode.name : "");
+
+    const detail = document.createElement("small");
+    detail.textContent = "Assistir";
+
+    button.appendChild(name);
+    button.appendChild(detail);
+
+    button.addEventListener("click",()=>playEpisode(episode,selectedSeason));
+
+    list.appendChild(button);
+
+  });
+
+}
+
+// ======================================
+// PLAYER
+// ======================================
+
+function getYoutubeEmbed(url){
+
+  try{
+
+    const parsed = new URL(url);
+
+    let videoId = "";
+
+    if(parsed.hostname.includes("youtu.be")){
+      videoId = parsed.pathname.replace("/","");
+    }
+
+    if(parsed.hostname.includes("youtube.com")){
+
+      videoId = parsed.searchParams.get("v") || "";
+
+      if(parsed.pathname.includes("/embed/")){
+        videoId = parsed.pathname.split("/embed/")[1].split("/")[0];
+      }
+
+      if(parsed.pathname.includes("/shorts/")){
+        videoId = parsed.pathname.split("/shorts/")[1].split("/")[0];
+      }
+
+    }
+
+    if(videoId){
+      return "https://www.youtube.com/embed/" + videoId;
+    }
+
+  }catch(error){}
+
+  return null;
+
+}
+
+function playEpisode(episode,season){
+
+  if(!episode.video){
+
+    alert("Este episódio ainda não possui um vídeo cadastrado.");
+
+    return;
+
+  }
+
+  const container = document.getElementById("videoContainer");
+
+  container.innerHTML = "";
+
+  const youtubeUrl = getYoutubeEmbed(episode.video);
+
+  if(youtubeUrl){
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src = youtubeUrl;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.title = episode.name || "Episódio";
+
+    container.appendChild(iframe);
+
+  }else{
+
+    const video = document.createElement("video");
+
+    video.src = episode.video;
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+
+    container.appendChild(video);
+
+  }
+
+  document.getElementById("playerTitle").textContent =
+    currentAnime.name +
+    " - Temporada " + season.number +
+    " - Episódio " + episode.number;
+
+  document.getElementById("playerArea").classList.add("show");
+
+  saveProgress(currentAnime.id,season.id,episode.id);
+
+}
+
+function backToEpisodes(){
+
+  document.getElementById("playerArea").classList.remove("show");
+  document.getElementById("videoContainer").innerHTML = "";
+
+}
+
+function saveProgress(animeId,seasonId,episodeId){
+
+  let saved = [];
+
+  try{
+    saved = JSON.parse(localStorage.getItem(progressKey) || "[]");
+  }catch(error){
+    saved = [];
+  }
+
+  saved = saved.filter(item=>item.animeId!==animeId);
+
+  saved.unshift({
+    animeId,
+    seasonId,
+    episodeId,
+    date:new Date().toISOString()
+  });
+
+  saved = saved.slice(0,20);
+
+  localStorage.setItem(progressKey,JSON.stringify(saved));
+
+  renderSection(
+    "continue",
+    getContinueAnimes().map(item=>item.anime),
+    {progressData:getContinueAnimes()}
+  );
+
+}
+
+// ======================================
+// MENU
+// ======================================
+
 function toggleMenu(){
-  const panel=document.getElementById("menuPanel");
-  panel.classList.toggle("open");
+
+  document.getElementById("menuPanel").classList.toggle("open");
+
 }
 
 function closeMenu(){
+
   document.getElementById("menuPanel").classList.remove("open");
+
 }
 
+// ======================================
+// FORMULÁRIOS
+// ======================================
+
 function openForm(type){
+
   closeMenu();
+
   document.getElementById("navigation").classList.remove("open");
-  const id=type==="request"?"requestModal":"creatorModal";
+
+  const id = type==="request" ? "requestModal" : "creatorModal";
+
   document.getElementById(id).classList.add("show");
-  document.body.style.overflow="hidden";
+
+  document.body.style.overflow = "hidden";
+
 }
 
 function closeForm(type){
-  const id=type==="request"?"requestModal":"creatorModal";
+
+  const id = type==="request" ? "requestModal" : "creatorModal";
+
   document.getElementById(id).classList.remove("show");
+
   restoreScroll();
+
 }
 
 function closeFormOutside(event){
+
   if(event.target===event.currentTarget){
+
     event.currentTarget.classList.remove("show");
+
     restoreScroll();
+
   }
+
 }
 
 function restoreScroll(){
-  const anyOpen=document.querySelector(".modal.show");
-  if(!anyOpen)document.body.style.overflow="";
+
+  const anyOpen = document.querySelector(".modal.show");
+
+  if(!anyOpen){
+    document.body.style.overflow = "";
+  }
+
 }
 
 function saveSubmission(key,data){
+
   try{
-    const existing=JSON.parse(localStorage.getItem(key)||"[]");
-    existing.push({...data,date:new Date().toISOString()});
+
+    const existing = JSON.parse(localStorage.getItem(key) || "[]");
+
+    existing.push({
+      ...data,
+      date:new Date().toISOString()
+    });
+
     localStorage.setItem(key,JSON.stringify(existing));
+
     return true;
+
   }catch(error){
+
     return false;
+
   }
+
 }
 
 function submitRequest(event){
+
   event.preventDefault();
-  const data={
+
+  const data = {
     type:"pedido de anime",
     anime:document.getElementById("requestName").value.trim(),
     message:document.getElementById("requestMessage").value.trim()
   };
 
-  if(!data.anime)return;
+  if(!data.anime) return;
 
-  const saved=saveSubmission("dz_otaku_requests",data);
+  const saved = saveSubmission("dz_otaku_requests",data);
+
   if(!saved){
+
     alert("Não foi possível guardar o pedido neste navegador.");
+
     return;
+
   }
 
   document.getElementById("requestSuccess").classList.add("show");
+
   document.getElementById("requestForm").reset();
+
 }
 
 function submitCreator(event){
+
   event.preventDefault();
-  const data={
+
+  const data = {
     type:"apresentação de anime",
     anime:document.getElementById("creatorAnime").value.trim(),
     creator:document.getElementById("creatorName").value.trim(),
@@ -597,42 +1177,68 @@ function submitCreator(event){
     contact:document.getElementById("creatorContact").value.trim()
   };
 
-  if(!data.anime||!data.creator||!data.description||!data.contact)return;
+  if(!data.anime || !data.creator || !data.description || !data.contact) return;
 
-  const saved=saveSubmission("dz_otaku_creators",data);
+  const saved = saveSubmission("dz_otaku_creators",data);
+
   if(!saved){
+
     alert("Não foi possível guardar a apresentação neste navegador.");
+
     return;
+
   }
 
   document.getElementById("creatorSuccess").classList.add("show");
+
   document.getElementById("creatorForm").reset();
+
 }
 
+// ======================================
+// EVENTOS
+// ======================================
+
 document.querySelectorAll("#navigation a").forEach(link=>{
+
   link.addEventListener("click",()=>{
+
     document.getElementById("navigation").classList.remove("open");
+
   });
+
 });
 
 document.addEventListener("click",event=>{
-  const panel=document.getElementById("menuPanel");
-  const button=document.getElementById("menuButton");
-  if(!panel.contains(event.target)&&!button.contains(event.target)){
+
+  const panel = document.getElementById("menuPanel");
+  const button = document.getElementById("menuButton");
+
+  if(!panel.contains(event.target) && !button.contains(event.target)){
     closeMenu();
   }
+
 });
 
 document.addEventListener("keydown",event=>{
+
   if(event.key==="Escape"){
+
     closeModal();
     closeForm("request");
     closeForm("creator");
     closeMenu();
+
   }
+
 });
 
-renderAll();
+// ======================================
+// INICIALIZAÇÃO
+// ======================================
+
+loadAnimes();
+
 </script>
 
 </body>
