@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>DZ OTAKU - Animes Online</title>
+
+<style>
+:root {
+  --bg:#090909;
+  --surface:#141414;
+  --surface2:#1d1d1d;
+  --red:#e50914;
+  --red2:#ff303a;
+  --text:#fff;
+  --muted:#999;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:none}
+
+header{
+  height:68px;padding:0 5%;background:#101010;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;position:sticky;top:0;z-index:20;
+  border-bottom:1px solid #242424
+}
+.logo{color:white;font-size:25px;font-weight:900;letter-spacing:1px;text-decoration:none;white-space:nowrap}
+.logo span{color:var(--red)}
+nav{display:flex;gap:20px;align-items:center}
+nav a{color:#ccc;font-size:12px;text-decoration:none;transition:.2s}
+nav a:hover{color:var(--red)}
+.header-right{display:flex;align-items:center;gap:10px}
+.search-box{
+  background:#202020;border:1px solid #303030;border-radius:7px;
+  display:flex;align-items:center;padding:0 10px;width:180px
+}
+.search-box input{background:transparent;border:none;outline:none;color:white;width:100%;padding:10px 4px;font-size:12px}
+.login-btn{background:var(--red);color:white;padding:10px 15px;border-radius:6px;font-size:12px;font-weight:bold}
+.menu-btn{background:transparent;color:white;font-size:25px;padding:3px 5px}
+
+.menu-panel{
+  display:none;position:absolute;right:5%;top:60px;width:245px;
+  background:#171717;border:1px solid #333;border-radius:10px;
+  padding:9px;box-shadow:0 12px 35px #000b;z-index:40
+}
+.menu-panel.open{display:block}
+.menu-panel button{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:13px 11px;background:transparent;color:white;
+  text-align:left;border-radius:7px;font-size:12px
+}
+.menu-panel button:hover{background:#292929}
+.menu-icon{
+  width:32px;height:32px;border-radius:7px;background:#301014;
+  display:flex;align-items:center;justify-content:center;color:#ff4b54;font-size:17px
+}
+.menu-panel small{display:block;color:#888;font-size:10px;margin-top:4px}
+.menu-divider{height:1px;background:#303030;margin:5px 0}
+
+.hero{
+  margin:22px auto 28px;width:90%;min-height:265px;border-radius:12px;
+  overflow:hidden;position:relative;
+  background:linear-gradient(90deg,#080808 5%,rgba(8,8,8,.92) 38%,rgba(8,8,8,.15)),
+  radial-gradient(circle at 75% 45%,#a10b16,#3c050a 40%,#111 75%);
+  display:flex;align-items:center;padding:35px 5%;border:1px solid #272727
+}
+.hero::after{
+  content:"DZ OTAKU";position:absolute;right:4%;top:50%;
+  transform:translateY(-50%);font-size:clamp(45px,9vw,110px);
+  font-weight:900;color:rgba(255,255,255,.055);
+  letter-spacing:-5px;pointer-events:none
+}
+.hero-content{position:relative;z-index:2;max-width:470px}
+.hero-tag{color:var(--red2);font-size:11px;font-weight:bold;letter-spacing:2px;margin-bottom:12px}
+.hero h1{font-size:clamp(28px,4vw,43px);margin-bottom:12px}
+.hero p{color:#bbb;line-height:1.5;font-size:13px;max-width:390px}
+.hero-buttons{display:flex;gap:10px;margin-top:20px}
+.btn-primary,.btn-secondary{padding:11px 17px;border-radius:6px;font-size:12px;font-weight:bold}
+.btn-primary{background:var(--red);color:white}
+.btn-secondary{background:#292929;color:white}
+
+main{width:90%;margin:auto}
+.section{margin-bottom:34px}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.section-title{font-size:19px;font-weight:bold;display:flex;align-items:center;gap:9px}
+.section-title::before{content:"";display:block;width:4px;height:21px;border-radius:4px;background:var(--red)}
+.section-subtitle{color:var(--muted);font-size:11px;margin-top:5px}
+.carousel-buttons{display:flex;gap:7px}
+.carousel-buttons button{width:30px;height:30px;border-radius:6px;background:#202020;color:white;font-size:17px;transition:.2s}
+.carousel-buttons button:hover{background:var(--red)}
+.carousel{display:flex;gap:13px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:2px 1px 8px}
+.carousel::-webkit-scrollbar{display:none}
+.anime-card{flex:0 0 calc((100% - 65px)/6);min-width:0;cursor:pointer;position:relative}
+.poster{
+  height:178px;border-radius:8px;overflow:hidden;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#501019,#161616 75%);
+  border:1px solid #292929;transition:.2s
+}
+.poster-art{font-size:58px;filter:drop-shadow(0 5px 12px #000);transition:.25s}
+.anime-card:hover .poster{border-color:var(--red);transform:translateY(-3px)}
+.anime-card:hover .poster-art{transform:scale(1.08)}
+.poster::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+.card-tag{position:absolute;top:7px;left:7px;z-index:2;background:var(--red);color:white;font-size:8px;font-weight:bold;padding:5px 6px;border-radius:3px}
+.card-rating{position:absolute;bottom:7px;right:7px;z-index:2;color:white;font-size:10px}
+.card-info{padding:8px 1px}
+.card-info h3{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.card-info p{color:var(--muted);font-size:10px}
+.rank-number{position:absolute;bottom:2px;left:5px;z-index:3;font-size:48px;font-weight:900;color:white;font-style:italic;text-shadow:2px 3px 8px #000}
+.progress{width:100%;height:4px;border-radius:5px;background:#333;overflow:hidden;margin-top:7px}
+.progress span{display:block;height:100%;background:var(--red);border-radius:5px}
+.genres{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:25px;padding-bottom:3px}
+.genre{flex:0 0 auto;background:#1b1b1b;border:1px solid #303030;color:#ccc;padding:9px 14px;border-radius:20px;font-size:11px}
+.genre.active,.genre:hover{background:var(--red);border-color:var(--red);color:white}
+.empty{color:#888;font-size:13px;padding:20px 0;display:none}
+footer{margin-top:45px;border-top:1px solid #222;padding:25px 5%;text-align:center;color:#777;font-size:11px}
+footer strong{color:var(--red)}
+
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:18px
+}
+.modal.show{display:flex}
+.modal-content{
+  background:#171717;border:1px solid #333;width:100%;max-width:440px;
+  border-radius:12px;overflow:hidden;position:relative;max-height:90vh;overflow-y:auto
+}
+.modal-poster{height:190px;background:linear-gradient(135deg,#8a101b,#171717);display:flex;justify-content:center;align-items:center;font-size:75px}
+.modal-body{padding:20px}
+.modal-body h2{margin-bottom:9px;font-size:21px}
+.modal-body p{color:#aaa;font-size:13px;line-height:1.6;margin-bottom:15px}
+.modal-close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);color:white;width:30px;height:30px;border-radius:50%;font-size:19px;z-index:2}
+.modal-watch{background:var(--red);color:white;padding:11px 17px;border-radius:6px;font-size:12px;font-weight:bold}
+
+.form-content{padding:23px}
+.form-content h2{font-size:20px;margin-bottom:7px}
+.form-description{color:#999;font-size:12px;line-height:1.5;margin-bottom:20px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;color:#ddd;font-size:11px;font-weight:bold;margin-bottom:7px}
+.form-group input,.form-group textarea{
+  width:100%;background:#101010;border:1px solid #333;border-radius:7px;
+  color:white;padding:12px;font-size:12px;outline:none
+}
+.form-group textarea{min-height:95px;resize:vertical}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--red)}
+.form-submit{width:100%;background:var(--red);color:white;padding:13px;border-radius:7px;font-size:12px;font-weight:bold;margin-top:5px}
+.form-submit:hover{background:#c90711}
+.form-note{font-size:10px;color:#777;line-height:1.5;margin-top:12px}
+.success-message{display:none;background:#142719;border:1px solid #285a34;color:#a5e5b1;padding:12px;border-radius:7px;font-size:12px;margin-top:12px}
+.success-message.show{display:block}
+
+@media(max-width:900px){
+  .anime-card{flex:0 0 145px}
+  nav{gap:13px}
+  .search-box{width:150px}
+}
+@media(max-width:600px){
+  header{height:60px;padding:0 4%;gap:8px}
+  .logo{font-size:21px}
+  nav{
+    display:none;position:absolute;top:60px;left:0;width:100%;
+    background:#111;padding:17px 5%;flex-direction:column;
+    align-items:flex-start;border-bottom:1px solid #333
+  }
+  nav.open{display:flex}
+  .header-right{gap:7px}
+  .search-box{width:112px;padding:0 6px}
+  .search-box input{font-size:10px}
+  .login-btn{padding:9px 10px;font-size:10px}
+  .menu-btn{font-size:23px}
+  .menu-panel{right:4%;top:55px}
+  .hero{width:92%;min-height:220px;padding:25px 20px;margin-top:15px}
+  .hero::after{right:0;font-size:45px;letter-spacing:-3px}
+  .hero h1{font-size:28px}
+  .hero p{font-size:11px;max-width:260px}
+  main{width:92%}
+  .section-title{font-size:16px}
+  .anime-card{flex:0 0 118px}
+  .poster{height:160px}
+  .poster-art{font-size:48px}
+  .card-info h3{font-size:11px}
+  .card-info p{font-size:9px}
+  .rank-number{font-size:39px}
+  .section{margin-bottom:27px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="#" class="logo">DZ <span>OTAKU</span></a>
+
+  <nav id="navigation">
+    <a href="#inicio">Início</a>
+    <a href="#populares">Populares</a>
+    <a href="#semana">Ranking</a>
+    <a href="#dublados">Dublados</a>
+    <a href="#recentes">Lançamentos</a>
+  </nav>
+
+  <div class="header-right">
+    <div class="search-box">
+      <span>⌕</span>
+      <input id="search" type="search" placeholder="Buscar anime..." oninput="filterAnime()">
+    </div>
+    <button class="login-btn" onclick="alert('Sistema de login será conectado posteriormente.')">Entrar</button>
+    <button class="menu-btn" id="menuButton" onclick="toggleMenu()" aria-label="Abrir menu">☰</button>
+  </div>
+
+  <div class="menu-panel" id="menuPanel">
+    <button onclick="openForm('request')">
+      <span class="menu-icon">＋</span>
+      <span>
+        Pedir anime
+        <small>Peça um anime para nossa equipe</small>
+      </span>
+    </button>
+    <div class="menu-divider"></div>
+    <button onclick="openForm('creator')">
+      <span class="menu-icon">✦</span>
+      <span>
+        Enviar meu anime
+        <small>Apresente sua criação ao DZ OTAKU</small>
+      </span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="hero-content">
+    <div class="hero-tag">SEU UNIVERSO DE ANIMES</div>
+    <h1>Explore um novo mundo.</h1>
+    <p>Encontre seus animes favoritos, descubra novas histórias e acompanhe os lançamentos.</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('populares').scrollIntoView({behavior:'smooth'})">Explorar animes</button>
+      <button class="btn-secondary" onclick="document.getElementById('semana').scrollIntoView({behavior:'smooth'})">Ver ranking</button>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="genres" id="genres">
+    <button class="genre active" onclick="setGenre('Todos',this)">Todos</button>
+    <button class="genre" onclick="setGenre('Ação',this)">Ação</button>
+    <button class="genre" onclick="setGenre('Aventura',this)">Aventura</button>
+    <button class="genre" onclick="setGenre('Fantasia',this)">Fantasia</button>
+    <button class="genre" onclick="setGenre('Romance',this)">Romance</button>
+    <button class="genre" onclick="setGenre('Comédia',this)">Comédia</button>
+    <button class="genre" onclick="setGenre('Drama',this)">Drama</button>
+    <button class="genre" onclick="setGenre('Suspense',this)">Suspense</button>
+  </div>
+
+  <section class="section" id="populares">
+    <div class="section-header">
+      <div><h2 class="section-title">Mais populares</h2><p class="section-subtitle">Os animes que estão fazendo sucesso</p></div>
+      <div class="carousel-buttons"><button onclick="moveCarousel('popular',-1)">‹</button><button onclick="moveCarousel('popular',1)">›</button></div>
+    </div>
+    <div class="carousel" id="popular"></div>
+    <p class="empty" id="empty-popular">Nenhum anime encontrado.</p>
+  </section>
+
+  <section class="section" id="semana">
+    <div class="section-header">
+      <div><h2 class="section-title">Mais assistidos da semana</h2><p class="section-subtitle">O ranking dos animes mais vistos</p></div>
+      <div class="carousel-buttons"><button onclick="moveCarousel('weekly',-1)">‹</button><button onclick="moveCarousel('weekly',1)">›</button></div>
+    </div>
+    <div class="carousel" id="weekly"></div>
+    <p class="empty" id="empty-weekly">Nenhum anime encontrado.</p>
+  </section>
+
+  <section class="section" id="dublados">
+    <div class="section-header">
+      <div><h2 class="section-title">Animes dublados</h2><p class="section-subtitle">Histórias para assistir em português</p></div>
+      <div class="carousel-buttons"><button onclick="moveCarousel('dubbed',-1)">‹</button><button onclick="moveCarousel('dubbed',1)">›</button></div>
+    </div>
+    <div class="carousel" id="dubbed"></div>
+    <p class="empty" id="empty-dubbed">Nenhum anime encontrado.</p>
+  </section>
+
+  <section class="section" id="continuar">
+    <div class="section-header">
+      <div><h2 class="section-title">Continuar assistindo</h2><p class="section-subtitle">Retome de onde você parou</p></div>
+      <div class="carousel-buttons"><button onclick="moveCarousel('continue',-1)">‹</button><button onclick="moveCarousel('continue',1)">›</button></div>
+    </div>
+    <div class="carousel" id="continue"></div>
+    <p class="empty" id="empty-continue">Você ainda não começou a assistir nenhum anime.</p>
+  </section>
+
+  <section class="section" id="recentes">
+    <div class="section-header">
+      <div><h2 class="section-title">Últimos lançamentos</h2><p class="section-subtitle">Confira as novidades</p></div>
+      <div class="carousel-buttons"><button onclick="moveCarousel('recent',-1)">‹</button><button onclick="moveCarousel('recent',1)">›</button></div>
+    </div>
+    <div class="carousel" id="recent"></div>
+    <p class="empty" id="empty-recent">Nenhum anime encontrado.</p>
+  </section>
+</main>
+
+<footer>
+  <strong>DZ OTAKU</strong> - Seu universo de animes.<br><br>
+  © 2026 DZ OTAKU. Todos os direitos reservados.
+</footer>
+
+<!-- MODAL DE ANIME -->
+<div class="modal" id="modal" onclick="closeOutside(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-poster" id="modalPoster">🎬</div>
+    <div class="modal-body">
+      <h2 id="modalTitle">Nome do anime</h2>
+      <p id="modalDescription"></p>
+      <p id="modalDetails"></p>
+      <button class="modal-watch" onclick="watchAnime()">▶ Assistir agora</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULÁRIO: PEDIR ANIME -->
+<div class="modal" id="requestModal" onclick="closeFormOutside(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeForm('request')">×</button>
+    <div class="form-content">
+      <h2>✦ Pedir um anime</h2>
+      <p class="form-description">Está procurando um anime que ainda não encontrou aqui? Envie sua sugestão para nossa equipe.</p>
+
+      <form id="requestForm" onsubmit="submitRequest(event)">
+        <div class="form-group">
+          <label for="requestName">Nome do anime</label>
+          <input id="requestName" required maxlength="100" placeholder="Digite o nome do anime">
+        </div>
+        <div class="form-group">
+          <label for="requestMessage">Mensagem (opcional)</label>
+          <textarea id="requestMessage" maxlength="500" placeholder="Conte um pouco sobre o anime ou deixe uma observação..."></textarea>
+        </div>
+        <button class="form-submit" type="submit">Enviar pedido</button>
+      </form>
+      <div class="success-message" id="requestSuccess">Pedido registrado neste navegador! Obrigado pela sugestão.</div>
+      <p class="form-note">Seu pedido será encaminhado para análise quando o sistema de solicitações estiver conectado.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULÁRIO: ENVIAR ANIME -->
+<div class="modal" id="creatorModal" onclick="closeFormOutside(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeForm('creator')">×</button>
+    <div class="form-content">
+      <h2>✦ Envie seu anime</h2>
+      <p class="form-description">Você é criador independente ou representa um estúdio? Apresente sua obra para nossa equipe.</p>
+
+      <form id="creatorForm" onsubmit="submitCreator(event)">
+        <div class="form-group">
+          <label for="creatorAnime">Nome do anime</label>
+          <input id="creatorAnime" required maxlength="100" placeholder="Nome da sua obra">
+        </div>
+        <div class="form-group">
+          <label for="creatorName">Nome do criador ou estúdio</label>
+          <input id="creatorName" required maxlength="100" placeholder="Seu nome ou nome do estúdio">
+        </div>
+        <div class="form-group">
+          <label for="creatorDescription">Sinopse da obra</label>
+          <textarea id="creatorDescription" required maxlength="1500" placeholder="Conte a história do seu anime..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="creatorContact">Contato privado</label>
+          <input id="creatorContact" required maxlength="150" placeholder="WhatsApp, e-mail ou outro contato">
+        </div>
+        <button class="form-submit" type="submit">Enviar apresentação</button>
+      </form>
+      <div class="success-message" id="creatorSuccess">Apresentação registrada neste navegador! Obrigado por compartilhar sua obra.</div>
+      <p class="form-note">Nossa equipe poderá entrar em contato pelo meio informado. O envio não garante publicação: toda obra passará por análise.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const animes = [
+{id:1,name:"Solo Leveling",genre:"Ação",year:"2024",episodes:"12 episódios",rating:"9.8",emoji:"⚔️",color:"linear-gradient(145deg,#142b55,#090909)",description:"Um caçador considerado fraco recebe uma oportunidade misteriosa de evoluir e se tornar cada vez mais poderoso.",weekly:1,views:"125 mil",dubbed:true,recent:false},
+{id:2,name:"Demon Slayer",genre:"Ação",year:"2019",episodes:"Temporadas disponíveis",rating:"9.7",emoji:"🔥",color:"linear-gradient(145deg,#8b261b,#170909)",description:"Um jovem embarca em uma jornada para proteger sua família e enfrentar demônios.",weekly:2,views:"110 mil",dubbed:true,recent:false},
+{id:3,name:"Jujutsu Kaisen",genre:"Ação",year:"2020",episodes:"Temporadas disponíveis",rating:"9.6",emoji:"👹",color:"linear-gradient(145deg,#42215f,#100b16)",description:"Um estudante entra em um mundo de maldições e batalhas sobrenaturais.",weekly:3,views:"98 mil",dubbed:true,recent:false},
+{id:4,name:"One Piece",genre:"Aventura",year:"1999",episodes:"Em lançamento",rating:"9.9",emoji:"🏴‍☠️",color:"linear-gradient(145deg,#14517c,#07101b)",description:"Luffy e seus amigos partem em busca do maior tesouro do mundo.",weekly:4,views:"90 mil",dubbed:true,recent:false},
+{id:5,name:"Attack on Titan",genre:"Drama",year:"2013",episodes:"Finalizado",rating:"9.8",emoji:"🗡️",color:"linear-gradient(145deg,#49503a,#11130d)",description:"A humanidade luta para sobreviver diante de criaturas gigantes que ameaçam sua existência.",weekly:5,views:"82 mil",dubbed:true,recent:false},
+{id:6,name:"Naruto",genre:"Aventura",year:"2002",episodes:"Finalizado",rating:"9.5",emoji:"🍥",color:"linear-gradient(145deg,#b45c13,#241008)",description:"Um jovem ninja sonha em se tornar o líder de sua vila.",weekly:6,views:"75 mil",dubbed:true,recent:false},
+{id:7,name:"Chainsaw Man",genre:"Ação",year:"2022",episodes:"12 episódios",rating:"9.2",emoji:"🪚",color:"linear-gradient(145deg,#9d261d,#180807)",description:"Um jovem enfrenta demônios em um mundo perigoso e imprevisível.",weekly:7,views:"68 mil",dubbed:false,recent:true},
+{id:8,name:"Spy x Family",genre:"Comédia",year:"2022",episodes:"Temporadas disponíveis",rating:"9.3",emoji:"🕵️",color:"linear-gradient(145deg,#39705c,#101c17)",description:"Uma família nada comum tenta manter seus segredos enquanto vive grandes aventuras.",weekly:8,views:"61 mil",dubbed:true,recent:false},
+{id:9,name:"Blue Lock",genre:"Drama",year:"2022",episodes:"Temporadas disponíveis",rating:"9.1",emoji:"⚽",color:"linear-gradient(145deg,#164d92,#090f20)",description:"Jogadores disputam uma competição intensa para se tornar o maior atacante.",weekly:9,views:"55 mil",dubbed:false,recent:true},
+{id:10,name:"Frieren",genre:"Fantasia",year:"2023",episodes:"28 episódios",rating:"9.7",emoji:"✨",color:"linear-gradient(145deg,#477d80,#10191b)",description:"Uma elfa parte em uma jornada para compreender melhor o tempo e as relações humanas.",weekly:10,views:"49 mil",dubbed:false,recent:true},
+{id:11,name:"Dragon Ball",genre:"Ação",year:"1986",episodes:"Várias temporadas",rating:"9.6",emoji:"🐉",color:"linear-gradient(145deg,#b76a16,#251308)",description:"Acompanhe as aventuras de Goku e seus amigos em batalhas extraordinárias.",weekly:0,views:"40 mil",dubbed:true,recent:false},
+{id:12,name:"Haikyuu",genre:"Drama",year:"2014",episodes:"Temporadas disponíveis",rating:"9.4",emoji:"🏐",color:"linear-gradient(145deg,#bd5b17,#241207)",description:"Um jovem apaixonado por vôlei busca alcançar seus sonhos.",weekly:0,views:"35 mil",dubbed:false,recent:true},
+{id:13,name:"My Hero Academia",genre:"Ação",year:"2016",episodes:"Temporadas disponíveis",rating:"9.3",emoji:"💥",color:"linear-gradient(145deg,#397344,#101b13)",description:"Em um mundo de superpoderes, um garoto luta para realizar seu sonho de ser herói.",weekly:0,views:"31 mil",dubbed:true,recent:false},
+{id:14,name:"The Apothecary Diaries",genre:"Drama",year:"2023",episodes:"Temporadas disponíveis",rating:"9.4",emoji:"🌸",color:"linear-gradient(145deg,#87515c,#211017)",description:"Uma jovem farmacêutica resolve mistérios dentro do palácio imperial.",weekly:0,views:"28 mil",dubbed:false,recent:true}
+];
+
+const progressData=[
+{id:1,episode:"Episódio 08",progress:68},
+{id:3,episode:"Episódio 05",progress:42},
+{id:8,episode:"Episódio 10",progress:85},
+{id:4,episode:"Episódio 21",progress:31}
+];
+
+let currentAnime=null;
+let activeGenre="Todos";
+
+function createCard(anime,options={}){
+  const card=document.createElement("article");
+  card.className="anime-card";
+  card.dataset.name=anime.name.toLowerCase();
+  card.dataset.genre=anime.genre;
+
+  let extra="";
+  if(options.rank)extra+=`<div class="rank-number">${options.rank}</div>`;
+  if(options.dubbed)extra+=`<span class="card-tag">DUBLADO</span>`;
+  else if(options.recent)extra+=`<span class="card-tag">NOVO</span>`;
+
+  let progress="";
+  if(options.progress){
+    progress=`<div class="progress"><span style="width:${options.progress.progress}%"></span></div>`;
+  }
+
+  card.innerHTML=`
+    <div class="poster" style="background:${anime.color}">
+      <div class="poster-art">${anime.emoji}</div>
+      ${extra}
+      <span class="card-rating">★ ${anime.rating}</span>
+    </div>
+    <div class="card-info">
+      <h3>${anime.name}</h3>
+      <p>${options.progress?options.progress.episode:anime.genre+" • "+anime.year}</p>
+      ${progress}
+    </div>`;
+
+  card.addEventListener("click",()=>openModal(anime));
+  return card;
+}
+
+function renderSection(id,list,options={}){
+  const container=document.getElementById(id);
+  const empty=document.getElementById("empty-"+id);
+  container.innerHTML="";
+
+  list.forEach(anime=>{
+    const progress=options.progressData?options.progressData.find(item=>item.id===anime.id):null;
+    container.appendChild(createCard(anime,{
+      rank:options.ranking?anime.weekly:null,
+      dubbed:options.dubbed,
+      recent:options.recent,
+      progress
+    }));
+  });
+
+  if(empty)empty.style.display=list.length?"none":"block";
+}
+
+function renderAll(){
+  renderSection("popular",animes.slice(0,10));
+  renderSection("weekly",animes.filter(a=>a.weekly>0).sort((a,b)=>a.weekly-b.weekly),{ranking:true});
+  renderSection("dubbed",animes.filter(a=>a.dubbed),{dubbed:true});
+  renderSection("continue",progressData.map(p=>animes.find(a=>a.id===p.id)).filter(Boolean),{progressData});
+  renderSection("recent",animes.filter(a=>a.recent),{recent:true});
+}
+
+function moveCarousel(id,direction){
+  document.getElementById(id).scrollBy({left:direction*450,behavior:"smooth"});
+}
+
+function filterAnime(){
+  const search=document.getElementById("search").value.toLowerCase().trim();
+  ["popular","weekly","dubbed","continue","recent"].forEach(id=>{
+    const container=document.getElementById(id);
+    const cards=container.querySelectorAll(".anime-card");
+    let visible=0;
+
+    cards.forEach(card=>{
+      const matchesName=card.dataset.name.includes(search);
+      const matchesGenre=activeGenre==="Todos"||card.dataset.genre===activeGenre;
+      const show=matchesName&&matchesGenre;
+      card.style.display=show?"":"none";
+      if(show)visible++;
+    });
+
+    const empty=document.getElementById("empty-"+id);
+    if(empty)empty.style.display=visible?"none":"block";
+  });
+}
+
+function setGenre(genre,button){
+  activeGenre=genre;
+  document.querySelectorAll(".genre").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  filterAnime();
+}
+
+function openModal(anime){
+  currentAnime=anime;
+  document.getElementById("modalTitle").textContent=anime.name;
+  document.getElementById("modalDescription").textContent=anime.description;
+  document.getElementById("modalDetails").textContent=anime.genre+" • "+anime.year+" • "+anime.episodes+(anime.dubbed?" • Dublado":"");
+  const poster=document.getElementById("modalPoster");
+  poster.textContent=anime.emoji;
+  poster.style.background=anime.color;
+  document.getElementById("modal").classList.add("show");
+  document.body.style.overflow="hidden";
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("show");
+  restoreScroll();
+}
+
+function closeOutside(event){
+  if(event.target.id==="modal")closeModal();
+}
+
+function watchAnime(){
+  if(!currentAnime)return;
+  alert("Você selecionou: "+currentAnime.name+". O player será conectado quando adicionarmos os episódios e os vídeos.");
+}
+
+function toggleMenu(){
+  const panel=document.getElementById("menuPanel");
+  panel.classList.toggle("open");
+}
+
+function closeMenu(){
+  document.getElementById("menuPanel").classList.remove("open");
+}
+
+function openForm(type){
+  closeMenu();
+  document.getElementById("navigation").classList.remove("open");
+  const id=type==="request"?"requestModal":"creatorModal";
+  document.getElementById(id).classList.add("show");
+  document.body.style.overflow="hidden";
+}
+
+function closeForm(type){
+  const id=type==="request"?"requestModal":"creatorModal";
+  document.getElementById(id).classList.remove("show");
+  restoreScroll();
+}
+
+function closeFormOutside(event){
+  if(event.target===event.currentTarget){
+    event.currentTarget.classList.remove("show");
+    restoreScroll();
+  }
+}
+
+function restoreScroll(){
+  const anyOpen=document.querySelector(".modal.show");
+  if(!anyOpen)document.body.style.overflow="";
+}
+
+function saveSubmission(key,data){
+  try{
+    const existing=JSON.parse(localStorage.getItem(key)||"[]");
+    existing.push({...data,date:new Date().toISOString()});
+    localStorage.setItem(key,JSON.stringify(existing));
+    return true;
+  }catch(error){
+    return false;
+  }
+}
+
+function submitRequest(event){
+  event.preventDefault();
+  const data={
+    type:"pedido de anime",
+    anime:document.getElementById("requestName").value.trim(),
+    message:document.getElementById("requestMessage").value.trim()
+  };
+
+  if(!data.anime)return;
+
+  const saved=saveSubmission("dz_otaku_requests",data);
+  if(!saved){
+    alert("Não foi possível guardar o pedido neste navegador.");
+    return;
+  }
+
+  document.getElementById("requestSuccess").classList.add("show");
+  document.getElementById("requestForm").reset();
+}
+
+function submitCreator(event){
+  event.preventDefault();
+  const data={
+    type:"apresentação de anime",
+    anime:document.getElementById("creatorAnime").value.trim(),
+    creator:document.getElementById("creatorName").value.trim(),
+    description:document.getElementById("creatorDescription").value.trim(),
+    contact:document.getElementById("creatorContact").value.trim()
+  };
+
+  if(!data.anime||!data.creator||!data.description||!data.contact)return;
+
+  const saved=saveSubmission("dz_otaku_creators",data);
+  if(!saved){
+    alert("Não foi possível guardar a apresentação neste navegador.");
+    return;
+  }
+
+  document.getElementById("creatorSuccess").classList.add("show");
+  document.getElementById("creatorForm").reset();
+}
+
+document.querySelectorAll("#navigation a").forEach(link=>{
+  link.addEventListener("click",()=>{
+    document.getElementById("navigation").classList.remove("open");
+  });
+});
+
+document.addEventListener("click",event=>{
+  const panel=document.getElementById("menuPanel");
+  const button=document.getElementById("menuButton");
+  if(!panel.contains(event.target)&&!button.contains(event.target)){
+    closeMenu();
+  }
+});
+
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){
+    closeModal();
+    closeForm("request");
+    closeForm("creator");
+    closeMenu();
+  }
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
